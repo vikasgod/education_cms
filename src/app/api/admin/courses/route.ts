@@ -1,0 +1,3 @@
+import {NextRequest,NextResponse} from "next/server";import {connectDB} from "@/lib/db";import {Course} from "@/models/Course";import {requireAdmin} from "@/lib/auth";import {courseSchema} from "@/lib/validators";import {errorResponse} from "@/lib/http";
+export async function GET(){try{await requireAdmin();await connectDB();const items=await Course.find().sort({createdAt:-1}).lean();return NextResponse.json(items)}catch(e){return errorResponse(e)}}
+export async function POST(req:NextRequest){try{await requireAdmin();const body=courseSchema.parse(await req.json());await connectDB();const item=await Course.create(body);return NextResponse.json(item,{status:201})}catch(e){return errorResponse(e)}}

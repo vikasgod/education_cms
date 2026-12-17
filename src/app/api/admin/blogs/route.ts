@@ -1,0 +1,3 @@
+import {NextRequest,NextResponse} from "next/server";import {connectDB} from "@/lib/db";import {Blog} from "@/models/Blog";import {requireAdmin} from "@/lib/auth";import {errorResponse} from "@/lib/http";
+export async function GET(){try{await requireAdmin();await connectDB();return NextResponse.json(await Blog.find().sort({createdAt:-1}).lean())}catch(e){return errorResponse(e)}}
+export async function POST(req:NextRequest){try{await requireAdmin();const b=await req.json();if(!b.title||!b.slug||!b.content)throw new Error("Title, slug and content are required");await connectDB();return NextResponse.json(await Blog.create(b),{status:201})}catch(e){return errorResponse(e)}}

@@ -1,0 +1,3 @@
+import {NextRequest,NextResponse} from "next/server";import {connectDB} from "@/lib/db";import {Testimonial} from "@/models/Testimonial";import {requireAdmin} from "@/lib/auth";import {errorResponse} from "@/lib/http";
+export async function GET(){try{await requireAdmin();await connectDB();return NextResponse.json(await Testimonial.find().lean())}catch(e){return errorResponse(e)}}
+export async function POST(req:NextRequest){try{await requireAdmin();const b=await req.json();await connectDB();return NextResponse.json(await Testimonial.create({name:b.name,role:b.role,message:b.message,rating:Number(b.rating||5),active:true}),{status:201})}catch(e){return errorResponse(e)}}
