@@ -1,2 +1,262 @@
-"use client";import {useEffect,useState} from "react";import Link from "next/link";
-export default function AdminCourses(){const [courses,setCourses]=useState<any[]>([]);const [msg,setMsg]=useState("");const [form,setForm]=useState({title:"",slug:"",description:"",imageUrl:"",videoUrl:"",pdfUrl:"",actualPrice:"",discountedPrice:"",published:false});async function load(){const r=await fetch("/api/admin/courses");if(r.ok)setCourses(await r.json())}useEffect(()=>{load()},[]);async function submit(e:React.FormEvent){e.preventDefault();const r=await fetch("/api/admin/courses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,actualPrice:Number(form.actualPrice),discountedPrice:Number(form.discountedPrice)})});const d=await r.json();setMsg(r.ok?"Course saved":d.error||"Could not save");if(r.ok){setForm({title:"",slug:"",description:"",imageUrl:"",videoUrl:"",pdfUrl:"",actualPrice:"",discountedPrice:"",published:false});load()}}return <main className="container" style={{padding:"45px 0"}}><Link href="/admin">← Admin</Link><h1 style={{fontSize:34}}>Manage Courses</h1><form className="card" onSubmit={submit} style={{maxWidth:760}}><h2>Add course</h2>{(["title","slug","description","imageUrl","videoUrl","pdfUrl","actualPrice","discountedPrice"] as const).map(k=><label key={k}>{k}<input required={k!=="pdfUrl"} type={k.includes("Price")?"number":"text"} value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})}/></label>)}<label><input type="checkbox" checked={form.published} onChange={e=>setForm({...form,published:e.target.checked})} style={{width:"auto",marginRight:8}}/>Publish immediately</label><button className="btn">Save course</button>{msg&&<p>{msg}</p>}</form><h2 style={{fontSize:24,marginTop:30}}>Existing courses</h2>{courses.map(c=><div className="card" key={c._id} style={{marginTop:10}}>{c.title} — ₹{c.discountedPrice} — {c.published?"Published":"Draft"}</div>)}</main>}
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { BookOpen, Pencil, Plus, Save, X } from "lucide-react";
+
+type CourseForm = {
+  title: string;
+  slug: string;
+  description: string;
+  imageUrl: string;
+  videoUrl: string;
+  pdfUrl: string;
+  actualPrice: string;
+  discountedPrice: string;
+  published: boolean;
+};
+
+type CourseItem = Omit<CourseForm, "actualPrice" | "discountedPrice"> & {
+  _id: string;
+  actualPrice: number;
+  discountedPrice: number;
+  createdAt: string;
+};
+
+const emptyForm: CourseForm = {
+  title: "",
+  slug: "",
+  description: "",
+  imageUrl: "",
+  videoUrl: "",
+  pdfUrl: "",
+  actualPrice: "",
+  discountedPrice: "",
+  published: false,
+};
+
+export default function AdminCourses() {
+  const [courses, setCourses] = useState<CourseItem[]>([]);
+  const [form, setForm] = useState<CourseForm>(emptyForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/courses");
+      const data = (await response.json()) as CourseItem[] | { error?: string };
+      if (!response.ok || !Array.isArray(data)) {
+        throw new Error(!Array.isArray(data) && data.error ? data.error : "Could not load courses.");
+      }
+      setCourses(data);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Could not load courses.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  function startEdit(course: CourseItem) {
+    setEditingId(course._id);
+    setForm({
+      title: course.title,
+      slug: course.slug,
+      description: course.description,
+      imageUrl: course.imageUrl,
+      videoUrl: course.videoUrl,
+      pdfUrl: course.pdfUrl || "",
+      actualPrice: String(course.actualPrice),
+      discountedPrice: String(course.discountedPrice),
+      published: course.published,
+    });
+    setNotice("");
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(emptyForm);
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setNotice("");
+    const body = {
+      ...form,
+      actualPrice: Number(form.actualPrice),
+      discountedPrice: Number(form.discountedPrice),
+    };
+
+    try {
+      const response = await fetch(
+        editingId ? `/api/admin/courses/${editingId}` : "/api/admin/courses",
+        {
+          method: editingId ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        },
+      );
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(result.error || "Could not save course.");
+      setNotice(editingId ? "Course updated successfully." : "Course added successfully.");
+      setEditingId(null);
+      setForm(emptyForm);
+      await load();
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Could not save course.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <main className="container" style={{ maxWidth: 1180, padding: "42px 24px 60px" }}>
+      <Link href="/admin" style={{ color: "#3157d5", fontWeight: 700 }}>← Admin dashboard</Link>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 20, flexWrap: "wrap", margin: "22px 0 28px" }}>
+        <div>
+          <p style={{ color: "#3157d5", fontSize: 13, fontWeight: 800, letterSpacing: 1, margin: "0 0 8px" }}>COURSE MANAGEMENT</p>
+          <h1 style={{ fontSize: 36, margin: 0 }}>Courses</h1>
+          <p style={{ color: "#667085", marginBottom: 0 }}>Create courses and update course details or pricing.</p>
+        </div>
+        <div className="card" style={{ minWidth: 130, padding: "12px 18px" }}>
+          <span style={{ color: "#667085", fontSize: 13 }}>All courses</span>
+          <strong style={{ display: "block", fontSize: 26 }}>{courses.length}</strong>
+        </div>
+      </header>
+
+      {(error || notice) && (
+        <p role={error ? "alert" : "status"} className="card" style={{ marginBottom: 18, color: error ? "#b42318" : "#067647" }}>
+          {error || notice}
+        </p>
+      )}
+
+      <form onSubmit={save} style={{ marginBottom: 30 }}>
+        <section className="card">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: 22 }}>{editingId ? "Edit course" : "Add a course"}</h2>
+              <p style={{ color: "#667085", margin: "5px 0 0", fontSize: 14 }}>Update course content, links and pricing.</p>
+            </div>
+            {editingId && <button type="button" className="btn secondary" onClick={cancelEdit}><X size={16} /> Cancel edit</button>}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4" style={{ marginTop: 12 }}>
+            <label>Course title
+              <input required minLength={3} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
+            </label>
+            <label>URL slug
+              <input required minLength={3} value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} placeholder="course-url-slug" />
+            </label>
+            <label className="md:col-span-2">Description
+              <textarea required minLength={10} rows={4} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
+            </label>
+            <label>Course image URL
+              <input required type="url" value={form.imageUrl} onChange={(event) => setForm({ ...form, imageUrl: event.target.value })} placeholder="https://..." />
+            </label>
+            <label>Course video URL
+              <input required type="url" value={form.videoUrl} onChange={(event) => setForm({ ...form, videoUrl: event.target.value })} placeholder="https://..." />
+            </label>
+            <label>PDF material URL <span style={{ color: "#667085", fontWeight: 400 }}>(optional)</span>
+              <input type="url" value={form.pdfUrl} onChange={(event) => setForm({ ...form, pdfUrl: event.target.value })} placeholder="https://..." />
+            </label>
+          </div>
+        </section>
+
+        <section className="card" style={{ marginTop: 18 }}>
+          <h2 style={{ margin: 0, fontSize: 22 }}>Pricing</h2>
+          <p style={{ color: "#667085", margin: "5px 0 10px", fontSize: 14 }}>Set the original price and the price students pay.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label>Original price (₹)
+              <input required type="number" min="0" step="0.01" value={form.actualPrice} onChange={(event) => setForm({ ...form, actualPrice: event.target.value })} />
+            </label>
+            <label>Discounted price (₹)
+              <input required type="number" min="0" step="0.01" value={form.discountedPrice} onChange={(event) => setForm({ ...form, discountedPrice: event.target.value })} />
+            </label>
+          </div>
+          <p style={{ color: "#667085", fontSize: 13, margin: "0 0 12px" }}>Discounted price must not be higher than the original price.</p>
+          <label style={{ display: "flex", alignItems: "center", gap: 9, margin: "4px 0 18px" }}>
+            <input type="checkbox" checked={form.published} onChange={(event) => setForm({ ...form, published: event.target.checked })} style={{ width: 17, height: 17, margin: 0 }} />
+            Publish course on the website
+          </label>
+          <button className="btn" disabled={saving}>
+            {saving ? "Saving..." : editingId ? <><Save size={17} /> Save changes</> : <><Plus size={17} /> Add course</>}
+          </button>
+        </section>
+      </form>
+
+      <section>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+          <h2 style={{ fontSize: 24, margin: 0 }}>All courses</h2>
+          <span style={{ color: "#667085", fontSize: 14 }}>Newest first</span>
+        </div>
+        {loading ? <div className="card">Loading courses...</div> : courses.length === 0 ? (
+          <div className="card" style={{ textAlign: "center", padding: 38 }}>
+            <BookOpen size={30} color="#3157d5" style={{ margin: "0 auto" }} />
+            <h3>No courses yet</h3>
+            <p style={{ color: "#667085" }}>Courses you add will appear here.</p>
+          </div>
+        ) : (
+          <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", minWidth: 780 }}>
+                <thead style={{ background: "#f8fafc", color: "#667085", fontSize: 12, textTransform: "uppercase" }}>
+                  <tr>
+                    <th style={{ padding: "13px 16px" }}>Course</th>
+                    <th style={{ padding: "13px 16px" }}>Slug</th>
+                    <th style={{ padding: "13px 16px" }}>Pricing</th>
+                    <th style={{ padding: "13px 16px" }}>Status</th>
+                    <th style={{ padding: "13px 16px", textAlign: "right" }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {courses.map((course) => (
+                    <tr key={course._id} style={{ borderTop: "1px solid #edf0f5" }}>
+                      <td style={{ padding: "13px 16px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 260 }}>
+                          <img src={course.imageUrl} alt="" style={{ width: 54, height: 54, objectFit: "cover", borderRadius: 9, border: "1px solid #e7ebf2" }} />
+                          <div>
+                            <strong style={{ display: "block", color: "#172033" }}>{course.title}</strong>
+                            <span style={{ display: "block", maxWidth: 330, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#667085", fontSize: 13, marginTop: 4 }}>{course.description}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td style={{ padding: "13px 16px", color: "#475467" }}>{course.slug}</td>
+                      <td style={{ padding: "13px 16px", whiteSpace: "nowrap" }}>
+                        <strong>₹{course.discountedPrice}</strong>
+                        {course.actualPrice !== course.discountedPrice && <span style={{ display: "block", color: "#667085", textDecoration: "line-through", fontSize: 13 }}>₹{course.actualPrice}</span>}
+                      </td>
+                      <td style={{ padding: "13px 16px" }}>
+                        <span style={{ padding: "5px 10px", borderRadius: 99, background: course.published ? "#ecfdf3" : "#f2f4f7", color: course.published ? "#067647" : "#475467", fontSize: 12, fontWeight: 700 }}>
+                          {course.published ? "Published" : "Draft"}
+                        </span>
+                      </td>
+                      <td style={{ padding: "13px 16px" }}>
+                        <div style={{ display: "flex", justifyContent: "flex-end", gap: 7 }}>
+                          <button type="button" aria-label={`Edit ${course.title}`} title="Edit course" onClick={() => startEdit(course)} style={{ width: 38, height: 38, display: "grid", placeItems: "center", background: "#fff", border: "1px solid #dce2ed", borderRadius: 9, color: "#475467", cursor: "pointer" }}>
+                            <Pencil size={17} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

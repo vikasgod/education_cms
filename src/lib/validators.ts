@@ -31,3 +31,25 @@ export const testimonialSchema = z.object({
   rating: z.number().int().min(1).max(5).default(5),
   active: z.boolean().default(true),
 });
+
+export const couponSchema = z.object({
+  code: z.string().trim().min(3, "Coupon code must have at least 3 characters")
+    .max(40, "Coupon code must have at most 40 characters")
+    .regex(/^[a-zA-Z0-9_-]+$/, "Use only letters, numbers, hyphens, and underscores")
+    .transform((code) => code.toUpperCase()),
+  discountType: z.enum(["percentage", "flat"]),
+  discountValue: z.number().positive("Discount must be greater than zero"),
+  active: z.boolean().default(true),
+  expiresAt: z.string().optional().default(""),
+  maxUses: z.number().int().positive().optional(),
+}).superRefine((coupon, context) => {
+  if (coupon.discountType === "percentage" && coupon.discountValue > 100) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ["discountValue"], message: "Percentage discount cannot exceed 100%" });
+  }
+  if (coupon.expiresAt && !Number.isFinite(Date.parse(coupon.expiresAt))) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ["expiresAt"], message: "Enter a valid expiry date" });
+  }
+}).transform(({ expiresAt, ...coupon }) => ({
+  ...coupon,
+  expiresAt: expiresAt ? new Date(expiresAt) : undefined,
+}));

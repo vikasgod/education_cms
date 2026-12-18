@@ -1,3 +1,32 @@
-import {NextRequest,NextResponse} from "next/server";import {connectDB} from "@/lib/db";import {Coupon} from "@/models/Coupon";import {requireAdmin} from "@/lib/auth";import {errorResponse} from "@/lib/http";
-export async function GET(){try{await requireAdmin();await connectDB();return NextResponse.json(await Coupon.find().sort({createdAt:-1}).lean())}catch(e){return errorResponse(e)}}
-export async function POST(req:NextRequest){try{await requireAdmin();const b=await req.json();if(!b.code||!["percentage","flat"].includes(b.discountType)||Number(b.discountValue)<=0)throw new Error("Valid coupon details required");await connectDB();const c=await Coupon.create({code:String(b.code).toUpperCase(),discountType:b.discountType,discountValue:Number(b.discountValue),active:Boolean(b.active),expiresAt:b.expiresAt||undefined,maxUses:b.maxUses?Number(b.maxUses):undefined});return NextResponse.json(c,{status:201})}catch(e){return errorResponse(e)}}
+import { NextRequest, NextResponse } from "next/server";
+import { connectDB } from "@/lib/db";
+import { Coupon } from "@/models/Coupon";
+import { requireAdmin } from "@/lib/auth";
+import { errorResponse } from "@/lib/http";
+import { couponSchema } from "@/lib/validators";
+
+export async function GET() {
+  try {
+    await requireAdmin();
+    await connectDB();
+    const coupons = await Coupon.find().sort({ createdAt: -1 }).lean();
+    return NextResponse.json(coupons);
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    await requireAdmin();
+    const body = couponSchema.parse(await req.json());
+    await connectDB();
+    const coupon = await Coupon.create(body);
+    return NextResponse.json(coupon, { status: 201 });
+  } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
+      return NextResponse.json({ error: "A coupon with this code already exists." }, { status: 409 });
+    }
+    return errorResponse(error);
+  }
+}
