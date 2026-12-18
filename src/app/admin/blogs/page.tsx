@@ -144,9 +144,8 @@ export default function Blogs() {
   return (
     <main className="container" style={{ maxWidth: 1180, padding: "42px 24px 60px" }}>
       <Link href="/admin" style={{ color: "#3157d5", fontWeight: 700 }}>← Admin dashboard</Link>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 20, flexWrap: "wrap", margin: "22px 0 28px" }}>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 20, flexWrap: "wrap", margin: "8px 0 10px" }}>
         <div>
-          <p style={{ color: "#3157d5", fontSize: 13, fontWeight: 800, letterSpacing: 1, margin: "0 0 8px" }}>CONTENT MANAGEMENT</p>
           <h1 style={{ fontSize: 36, margin: 0 }}>Blogs</h1>
           <p style={{ color: "#667085", marginBottom: 0 }}>Create and manage articles shown on your website.</p>
         </div>
@@ -174,7 +173,7 @@ export default function Blogs() {
                 <button type="button" className="btn secondary" onClick={cancelEdit}><X size={16} /> Cancel</button>
               )}
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4" style={{ marginTop: 12 }}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <label>Title
                 <input required minLength={3} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
               </label>

@@ -140,7 +140,7 @@ export default function Testimonials() {
   return (
     <main className="container" style={{ maxWidth: 1180, padding: "42px 24px 60px" }}>
       <Link href="/admin" style={{ color: "#3157d5", fontWeight: 700 }}>← Admin dashboard</Link>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 20, flexWrap: "wrap", margin: "22px 0 28px" }}>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 20, flexWrap: "wrap", margin: "8px 0 10px" }}>
         <div>
           <h1 style={{ fontSize: 36, margin: 0 }}>Testimonials</h1>
           <p style={{ color: "#667085", marginBottom: 0 }}>Manage learner feedback displayed on your website.</p>
@@ -167,7 +167,7 @@ export default function Testimonials() {
               </div>
               {editingId && <button type="button" className="btn secondary" onClick={cancelEdit}><X size={16} /> Cancel</button>}
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4" style={{ marginTop: 12 }}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <label>Learner name
                 <input required minLength={2} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
               </label>
