@@ -1,3 +1,35 @@
-import {NextRequest,NextResponse} from "next/server";import {connectDB} from "@/lib/db";import {Testimonial} from "@/models/Testimonial";import {requireAdmin} from "@/lib/auth";import {errorResponse} from "@/lib/http";
-export async function GET(){try{await requireAdmin();await connectDB();return NextResponse.json(await Testimonial.find().lean())}catch(e){return errorResponse(e)}}
-export async function POST(req:NextRequest){try{await requireAdmin();const b=await req.json();await connectDB();return NextResponse.json(await Testimonial.create({name:b.name,role:b.role,message:b.message,rating:Number(b.rating||5),active:true}),{status:201})}catch(e){return errorResponse(e)}}
+import { NextRequest, NextResponse } from "next/server";
+import { connectDB } from "@/lib/db";
+import { Testimonial } from "@/models/Testimonial";
+import { requireAdmin } from "@/lib/auth";
+import { errorResponse } from "@/lib/http";
+import { testimonialSchema } from "@/lib/validators";
+
+export async function GET(req: NextRequest) {
+  try {
+    await requireAdmin();
+    await connectDB();
+    const requestedPage = Number(req.nextUrl.searchParams.get("page") || "1");
+    const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+    const limit = 10;
+    const [items, total] = await Promise.all([
+      Testimonial.find().sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Testimonial.countDocuments(),
+    ]);
+    return NextResponse.json({ items, total, page, pages: Math.max(1, Math.ceil(total / limit)), limit });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    await requireAdmin();
+    const body = testimonialSchema.parse(await req.json());
+    await connectDB();
+    const item = await Testimonial.create(body);
+    return NextResponse.json(item, { status: 201 });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

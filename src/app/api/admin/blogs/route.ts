@@ -1,3 +1,38 @@
-import {NextRequest,NextResponse} from "next/server";import {connectDB} from "@/lib/db";import {Blog} from "@/models/Blog";import {requireAdmin} from "@/lib/auth";import {errorResponse} from "@/lib/http";
-export async function GET(){try{await requireAdmin();await connectDB();return NextResponse.json(await Blog.find().sort({createdAt:-1}).lean())}catch(e){return errorResponse(e)}}
-export async function POST(req:NextRequest){try{await requireAdmin();const b=await req.json();if(!b.title||!b.slug||!b.content)throw new Error("Title, slug and content are required");await connectDB();return NextResponse.json(await Blog.create(b),{status:201})}catch(e){return errorResponse(e)}}
+import { NextRequest, NextResponse } from "next/server";
+import { connectDB } from "@/lib/db";
+import { Blog } from "@/models/Blog";
+import { requireAdmin } from "@/lib/auth";
+import { errorResponse } from "@/lib/http";
+import { blogSchema } from "@/lib/validators";
+
+export async function GET(req: NextRequest) {
+  try {
+    await requireAdmin();
+    await connectDB();
+    const requestedPage = Number(req.nextUrl.searchParams.get("page") || "1");
+    const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+    const limit = 10;
+    const [items, total] = await Promise.all([
+      Blog.find().sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Blog.countDocuments(),
+    ]);
+    return NextResponse.json({ items, total, page, pages: Math.max(1, Math.ceil(total / limit)), limit });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    await requireAdmin();
+    const body = blogSchema.parse(await req.json());
+    await connectDB();
+    const item = await Blog.create(body);
+    return NextResponse.json(item, { status: 201 });
+  } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
+      return NextResponse.json({ error: "A blog with this slug already exists." }, { status: 409 });
+    }
+    return errorResponse(error);
+  }
+}

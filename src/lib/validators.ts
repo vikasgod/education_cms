@@ -5,3 +5,29 @@ export const courseSchema = z.object({
   discountedPrice: z.number().min(0), pdfUrl: z.string().url().optional().or(z.literal("")),
   published: z.boolean().default(false)
 }).refine(v => v.discountedPrice <= v.actualPrice, { message: "Discounted price cannot exceed actual price" });
+
+export const blogSchema = z.object({
+  title: z.string().trim().min(3, "Title must have at least 3 characters"),
+  slug: z.string().trim().min(3, "Slug must have at least 3 characters"),
+  excerpt: z.string().optional().default(""),
+  content: z.string().trim().min(1, "Content is required"),
+  imageUrl: z.union([
+    z.string().url(),
+    z.literal(""),
+    z.string().regex(/^\/uploads\/blogs\/[a-f0-9-]+\.(jpg|png|webp)$/i),
+  ]).optional().default(""),
+  published: z.boolean().default(false),
+});
+
+export const testimonialSchema = z.object({
+  name: z.string().trim().min(2, "Name must have at least 2 characters"),
+  role: z.string().trim().optional().default(""),
+  message: z.string().trim().min(1, "Testimonial message is required"),
+  imageUrl: z.union([
+    z.string().url(),
+    z.literal(""),
+    z.string().regex(/^\/uploads\/testimonials\/[a-f0-9-]+\.(jpg|png|webp)$/i),
+  ]).optional().default(""),
+  rating: z.number().int().min(1).max(5).default(5),
+  active: z.boolean().default(true),
+});

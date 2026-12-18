@@ -24,11 +24,17 @@ export async function requireAdmin() {
 }
 export async function ensureAdminSeed() {
   await connectDB();
-  const email = process.env.ADMIN_EMAIL; const password = process.env.ADMIN_PASSWORD;
-  if (!email || !password) return;
+  const configuredEmail = process.env.ADMIN_EMAIL; const password = process.env.ADMIN_PASSWORD;
+  if (!configuredEmail || !password) return;
+  const email = configuredEmail.trim().toLowerCase();
   const existing = await User.findOne({ email });
   if (!existing) {
     const bcrypt = await import("bcryptjs");
-    await User.create({ name: "Administrator", email, passwordHash: await bcrypt.hash(password, 12), role: "admin" });
+    try {
+      await User.create({ name: "Administrator", email, passwordHash: await bcrypt.hash(password, 12), role: "admin" });
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) return;
+      throw error;
+    }
   }
 }

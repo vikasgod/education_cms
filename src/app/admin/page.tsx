@@ -1,2 +1,56 @@
-import {redirect} from "next/navigation";import {getSession,ensureAdminSeed} from "@/lib/auth";import Link from "next/link";
-export default async function Admin(){await ensureAdminSeed();const s=await getSession();if(!s)redirect("/login");if(s.role!=="admin")redirect("/dashboard");return <main className="container" style={{padding:"55px 0"}}><h1 style={{fontSize:38}}>Admin Dashboard</h1><p>Manage your learning platform.</p><div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{marginTop:25}}>{[["Courses","/admin/courses"],["Orders","/admin/orders"],["Coupons","/admin/coupons"],["Testimonials","/admin/testimonials"],["Blogs","/admin/blogs"],["Exams & Questions","/admin/exams"]].map(([n,u])=><Link className="card" href={u} key={u}><h2 style={{fontSize:22}}>{n} →</h2></Link>)}</div></main>}
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { getSession, ensureAdminSeed } from "@/lib/auth";
+import { connectDB } from "@/lib/db";
+import { Course } from "@/models/Course";
+import { Blog } from "@/models/Blog";
+import { Order } from "@/models/Order";
+
+export const dynamic = "force-dynamic";
+
+export default async function Admin() {
+  await ensureAdminSeed();
+  const session = await getSession();
+  if (!session) redirect("/login");
+  if (session.role !== "admin") redirect("/dashboard");
+
+  await connectDB();
+  const [courseCount, blogCount, orderCount] = await Promise.all([
+    Course.countDocuments(),
+    Blog.countDocuments(),
+    Order.countDocuments(),
+  ]);
+  const sections = [
+    ["Courses", "/admin/courses"],
+    ["Orders", "/admin/orders"],
+    ["Coupons", "/admin/coupons"],
+    ["Testimonials", "/admin/testimonials"],
+    ["Blogs", "/admin/blogs"],
+  ];
+
+  return (
+    <main className="container" style={{ padding: "55px 0" }}>
+      <h1 style={{ fontSize: 38 }}>Admin Dashboard</h1>
+      <p>CRM: manage courses, orders, coupons, testimonials and blogs.</p>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ marginTop: 25 }}>
+        {[
+          ["Total courses", courseCount, "/admin/courses"],
+          ["Total blogs", blogCount, "/admin/blogs"],
+          ["Total orders", orderCount, "/admin/orders"],
+        ].map(([label, count, href]) => (
+          <Link className="card" href={String(href)} key={String(label)}>
+            <p style={{ color: "#667085", margin: 0 }}>{label}</p>
+            <strong style={{ display: "block", fontSize: 34, marginTop: 8 }}>{count}</strong>
+          </Link>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ marginTop: 20 }}>
+        {sections.map(([label, href]) => (
+          <Link className="card" href={href} key={href}>
+            <h2 style={{ fontSize: 22 }}>{label} →</h2>
+          </Link>
+        ))}
+      </div>
+    </main>
+  );
+}
