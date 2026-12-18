@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     await writeFile(path.join(directory, filename), bytes, { flag: "wx" });
 
     return NextResponse.json({
-      url: `/uploads/${category === "blog" ? "blogs" : "testimonials"}/${filename}`,
+      url: `/api/uploads/${category === "blog" ? "blogs" : "testimonials"}/${filename}`,
     }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Image upload failed";

@@ -14,7 +14,7 @@ export const blogSchema = z.object({
   imageUrl: z.union([
     z.string().url(),
     z.literal(""),
-    z.string().regex(/^\/uploads\/blogs\/[a-f0-9-]+\.(jpg|png|webp)$/i),
+    z.string().regex(/^\/(?:api\/)?uploads\/blogs\/[a-f0-9-]+\.(jpg|png|webp)$/i),
   ]).optional().default(""),
   published: z.boolean().default(false),
 });
@@ -26,7 +26,7 @@ export const testimonialSchema = z.object({
   imageUrl: z.union([
     z.string().url(),
     z.literal(""),
-    z.string().regex(/^\/uploads\/testimonials\/[a-f0-9-]+\.(jpg|png|webp)$/i),
+    z.string().regex(/^\/(?:api\/)?uploads\/testimonials\/[a-f0-9-]+\.(jpg|png|webp)$/i),
   ]).optional().default(""),
   rating: z.number().int().min(1).max(5).default(5),
   active: z.boolean().default(true),

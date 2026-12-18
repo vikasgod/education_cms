@@ -11,8 +11,8 @@ a { color: inherit; text-decoration: none; }
 .card { background: white; border: 1px solid #e7ebf2; border-radius: 16px; padding: 20px; box-shadow: 0 8px 28px #15264a08; }
 input, textarea, select { width: 100%; padding: 12px; border: 1px solid #d6dce7; border-radius: 9px; margin-top: 6px; background: white; }
 label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0; }
-.admin-shell { display: flex; min-height: 100vh; background: #f7f9fc; }
-.admin-sidebar { display: flex; flex: 0 0 276px; flex-direction: column; min-height: 100vh; padding: 22px 18px 16px; background: #fff; border-right: 1px solid #e3e8f0; }
+.admin-shell { min-height: 100vh; background: #f7f9fc; }
+.admin-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; display: flex; width: 276px; height: 100vh; height: 100dvh; flex-direction: column; overflow-y: auto; padding: 22px 18px 16px; background: #fff; border-right: 1px solid #e3e8f0; }
 .admin-brand { display: inline-flex; align-items: center; padding: 0 6px; color: #172033; font-size: 27px; font-weight: 900; letter-spacing: -1px; }
 .admin-brand span { color: #2160f5; }
 .admin-nav-label { margin: 36px 10px 12px; color: #8490a3; font-size: 11px; font-weight: 800; letter-spacing: 1.1px; }
@@ -25,10 +25,11 @@ label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0; }
 .admin-sidebar-bottom { display: grid; gap: 8px; margin-top: auto; padding-top: 16px; border-top: 1px solid #e3e8f0; }
 .admin-home-link, .admin-logout { display: flex; min-height: 42px; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #56657d; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .admin-home-link:hover, .admin-logout:hover { background: #f0f4fa; color: #2160f5; }
-.admin-content { min-width: 0; flex: 1; }
+.admin-content { min-width: 0; margin-left: 276px; }
 @media (max-width: 760px) {
   .admin-shell { display: block; }
-  .admin-sidebar { min-height: 0; padding: 16px 14px; border-right: 0; border-bottom: 1px solid #e3e8f0; }
+  .admin-sidebar { position: static; width: 100%; height: auto; min-height: 0; overflow-y: visible; padding: 16px 14px; border-right: 0; border-bottom: 1px solid #e3e8f0; }
+  .admin-content { margin-left: 0; }
   .admin-brand { font-size: 23px; }
   .admin-nav-label { margin: 18px 8px 8px; }
   .admin-nav { flex-direction: row; gap: 6px; overflow-x: auto; padding-bottom: 4px; }

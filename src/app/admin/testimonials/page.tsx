@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MessageSquareQuote, Pencil, Plus, Save, Star, Trash2, X } from "lucide-react";
 import AdminPagination from "@/components/AdminPagination";
 import AdminImageUpload from "@/components/AdminImageUpload";
+import { getImageSrc } from "@/lib/image-url";
 
 type TestimonialForm = {
   name: string;
@@ -141,7 +142,6 @@ export default function Testimonials() {
       <Link href="/admin" style={{ color: "#3157d5", fontWeight: 700 }}>← Admin dashboard</Link>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 20, flexWrap: "wrap", margin: "22px 0 28px" }}>
         <div>
-          <p style={{ color: "#3157d5", fontSize: 13, fontWeight: 800, letterSpacing: 1, margin: "0 0 8px" }}>COMMUNITY VOICE</p>
           <h1 style={{ fontSize: 36, margin: 0 }}>Testimonials</h1>
           <p style={{ color: "#667085", marginBottom: 0 }}>Manage learner feedback displayed on your website.</p>
         </div>
@@ -231,7 +231,7 @@ export default function Testimonials() {
                       <td style={{ padding: "13px 16px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 210 }}>
                           {item.imageUrl
-                            ? <img src={item.imageUrl} alt="" style={{ width: 48, height: 48, objectFit: "cover", borderRadius: "50%", border: "1px solid #e7ebf2" }} />
+                            ? <img src={getImageSrc(item.imageUrl)} alt="" style={{ width: 48, height: 48, objectFit: "cover", borderRadius: "50%", border: "1px solid #e7ebf2" }} />
                             : <div aria-hidden="true" style={{ width: 48, height: 48, borderRadius: "50%", background: "#eef2ff", color: "#3157d5", display: "grid", placeItems: "center", fontSize: 18, fontWeight: 800 }}>{item.name.charAt(0).toUpperCase()}</div>}
                           <div>
                             <strong style={{ display: "block", color: "#172033" }}>{item.name}</strong>

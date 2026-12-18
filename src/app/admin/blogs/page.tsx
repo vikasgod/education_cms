@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import AdminPagination from "@/components/AdminPagination";
 import AdminImageUpload from "@/components/AdminImageUpload";
+import { getImageSrc } from "@/lib/image-url";
 
 type BlogForm = {
   title: string;
@@ -234,7 +235,7 @@ export default function Blogs() {
                       <td style={{ padding: "13px 16px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 260 }}>
                           {blog.imageUrl
-                            ? <img src={blog.imageUrl} alt="" style={{ width: 52, height: 52, objectFit: "cover", borderRadius: 9, border: "1px solid #e7ebf2" }} />
+                            ? <img src={getImageSrc(blog.imageUrl)} alt="" style={{ width: 52, height: 52, objectFit: "cover", borderRadius: 9, border: "1px solid #e7ebf2" }} />
                             : <div aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 9, background: "#eef2ff", color: "#3157d5", display: "grid", placeItems: "center", fontSize: 20, fontWeight: 800 }}>{blog.title.charAt(0).toUpperCase()}</div>}
                           <div>
                             <strong style={{ display: "block", color: "#172033" }}>{blog.title}</strong>

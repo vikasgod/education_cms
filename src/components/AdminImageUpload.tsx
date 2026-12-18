@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent } from "react";
 import { ImagePlus, LoaderCircle, X } from "lucide-react";
+import { getImageSrc } from "@/lib/image-url";
 
 type AdminImageUploadProps = {
   category: "blog" | "testimonial";
@@ -55,7 +56,7 @@ export default function AdminImageUpload({
       </div>
       {imageUrl ? (
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <img src={imageUrl} alt="Selected image preview" style={{ width: 100, height: 78, objectFit: "cover", borderRadius: 9, border: "1px solid #e7ebf2" }} />
+          <img src={getImageSrc(imageUrl)} alt="Selected image preview" style={{ width: 100, height: 78, objectFit: "cover", borderRadius: 9, border: "1px solid #e7ebf2" }} />
           <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
             <label className="btn secondary" style={{ cursor: uploading ? "wait" : "pointer", margin: 0 }}>
               {uploading ? <LoaderCircle size={16} className="animate-spin" /> : <ImagePlus size={16} />}
