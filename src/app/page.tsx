@@ -3,6 +3,14 @@ import { connectDB } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Testimonial } from "@/models/Testimonial";
 import { getImageSrc } from "@/lib/image-url";
+import type { Metadata } from "next";
+import { createMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = createMetadata({
+  title: "Learn Practical Skills Online",
+  description: "Explore expert-led courses, learn at your own pace and earn certificates with LearnHub.",
+  path: "/",
+});
 export const dynamic = "force-dynamic";
 export default async function Home() {
  let courses:any[]=[]; let reviews:any[]=[];

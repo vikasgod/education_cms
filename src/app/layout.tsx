@@ -1,7 +1,24 @@
 import "./globals.css";
 import SiteChrome from "@/components/SiteChrome";
 import { getSession } from "@/lib/auth";
-export const metadata = { title: "LearnHub | Online Learning", description: "Learn skills and earn certificates" };
+import type { Metadata } from "next";
+import { metadataBase } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  metadataBase,
+  title: { default: "LearnHub | Online Learning", template: "%s | LearnHub" },
+  description: "Build practical skills with expert-led online courses and earn certificates.",
+  applicationName: "LearnHub",
+  authors: [{ name: "LearnHub" }],
+  keywords: ["online courses", "LearnHub", "skill development", "online learning", "certificates"],
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: "LearnHub",
+  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
+};
 export const dynamic = "force-dynamic";
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
  const session = await getSession();

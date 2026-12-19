@@ -1,7 +1,14 @@
 import { z } from "zod";
+import { getYouTubeVideoId } from "@/lib/youtube";
+
+const courseVideoSchema = z.string().trim().refine((videoUrl) => {
+  if (z.string().url().safeParse(videoUrl).success) return true;
+  return /^\s*<iframe\b/i.test(videoUrl) && getYouTubeVideoId(videoUrl) !== null;
+}, "Enter a valid video URL or a YouTube iframe embed");
+
 export const courseSchema = z.object({
   title: z.string().min(3), slug: z.string().min(3), description: z.string().min(10),
-  imageUrl: z.string().url(), videoUrl: z.string().url(), actualPrice: z.number().min(0),
+  imageUrl: z.string().url(), videoUrl: courseVideoSchema, actualPrice: z.number().min(0),
   discountedPrice: z.number().min(0), pdfUrl: z.string().url().optional().or(z.literal("")),
   published: z.boolean().default(false)
 }).refine(v => v.discountedPrice <= v.actualPrice, { message: "Discounted price cannot exceed actual price" });
