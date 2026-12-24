@@ -292,13 +292,13 @@ export default function AdminCourses() {
             <label className="md:col-span-2">Who this course is for <span style={{ color: "#667085", fontWeight: 400 }}>(optional, one per line)</span>
               <textarea rows={2} value={form.targetAudience} onChange={(event) => setForm({ ...form, targetAudience: event.target.value })} />
             </label>
-            <label>Course image URL
+            <label>Course video thumnail
               <input required type="url" value={form.imageUrl} onChange={(event) => setForm({ ...form, imageUrl: event.target.value })} placeholder="https://..." />
             </label>
             <label>Course video URL or YouTube iframe
               <input required type="text" value={form.videoUrl} onChange={(event) => setForm({ ...form, videoUrl: event.target.value })} placeholder={'https://youtu.be/VIDEO_ID or <iframe src="..."></iframe>'} />
             </label>
-            <label>PDF material URL <span style={{ color: "#667085", fontWeight: 400 }}>(optional)</span>
+            <label>PDF file <span style={{ color: "#667085", fontWeight: 400 }}>(optional)</span>
               <input type="url" value={form.pdfUrl} onChange={(event) => setForm({ ...form, pdfUrl: event.target.value })} placeholder="https://..." />
             </label>
           </div>
