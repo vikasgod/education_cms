@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BookOpen, Pencil, Plus, Save, X } from "lucide-react";
 
 type CourseForm = {
@@ -12,6 +13,7 @@ type CourseForm = {
   videoUrl: string;
   pdfUrl: string;
   category: string;
+  teacherId: string;
   level: "Beginner" | "Intermediate" | "Advanced" | "All levels";
   language: string;
   duration: string;
@@ -35,6 +37,7 @@ type CourseItem = Omit<CourseForm, "actualPrice" | "discountedPrice" | "learning
   createdAt: string;
 };
 type CategoryOption = { _id: string; name: string };
+type TeacherOption = { _id: string; name: string };
 
 const emptyForm: CourseForm = {
   title: "",
@@ -44,6 +47,7 @@ const emptyForm: CourseForm = {
   videoUrl: "",
   pdfUrl: "",
   category: "",
+  teacherId: "",
   level: "Beginner",
   language: "",
   duration: "",
@@ -57,12 +61,15 @@ const emptyForm: CourseForm = {
 };
 
 export default function AdminCourses() {
+  const router = useRouter();
   const [courses, setCourses] = useState<CourseItem[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [teachers, setTeachers] = useState<TeacherOption[]>([]);
   const [form, setForm] = useState<CourseForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingCategories, setLoadingCategories] = useState(true);
+  const [loadingTeachers, setLoadingTeachers] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -100,10 +107,27 @@ export default function AdminCourses() {
     }
   }, []);
 
+  const loadTeachers = useCallback(async () => {
+    setLoadingTeachers(true);
+    try {
+      const response = await fetch("/api/admin/teacher?all=true");
+      const data = (await response.json()) as TeacherOption[] | { error?: string };
+      if (!response.ok || !Array.isArray(data)) {
+        throw new Error(!Array.isArray(data) && data.error ? data.error : "Could not load teachers.");
+      }
+      setTeachers(data);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Could not load teachers.");
+    } finally {
+      setLoadingTeachers(false);
+    }
+  }, []);
+
   useEffect(() => {
     void load();
     void loadCategories();
-  }, [load, loadCategories]);
+    void loadTeachers();
+  }, [load, loadCategories, loadTeachers]);
 
   function startEdit(course: CourseItem) {
     setEditingId(course._id);
@@ -115,6 +139,7 @@ export default function AdminCourses() {
       videoUrl: course.videoUrl,
       pdfUrl: course.pdfUrl || "",
       category: course.category || "",
+      teacherId: course.teacherId || "",
       level: course.level || "Beginner",
       language: course.language || "",
       duration: course.duration || "",
@@ -141,6 +166,7 @@ export default function AdminCourses() {
     setSaving(true);
     setError("");
     setNotice("");
+    const returnToExams = !editingId && new URLSearchParams(window.location.search).get("returnTo") === "exams";
     const body = {
       ...form,
       actualPrice: Number(form.actualPrice),
@@ -160,8 +186,12 @@ export default function AdminCourses() {
           body: JSON.stringify(body),
         },
       );
-      const result = (await response.json()) as { error?: string };
+      const result = (await response.json()) as { _id?: string; error?: string };
       if (!response.ok) throw new Error(result.error || "Could not save course.");
+      if (returnToExams) {
+        router.push(`/admin/exams${result._id ? `?courseId=${encodeURIComponent(result._id)}` : ""}`);
+        return;
+      }
       setNotice(editingId ? "Course updated successfully." : "Course added successfully.");
       setEditingId(null);
       setForm(emptyForm);
@@ -222,6 +252,17 @@ export default function AdminCourses() {
               {categories.length === 0 && !loadingCategories && (
                 <span style={{ display: "block", color: "#b54708", fontSize: 13, marginTop: 5 }}>
                   Add a category first from <Link href="/admin/categories" style={{ color: "#3157d5", fontWeight: 700 }}>Manage categories</Link>.
+                </span>
+              )}
+            </label>
+            <label>Teacher <span style={{ color: "#667085", fontWeight: 400 }}>(optional)</span>
+              <select disabled={loadingTeachers} value={form.teacherId} onChange={(event) => setForm({ ...form, teacherId: event.target.value })}>
+                <option value="">{loadingTeachers ? "Loading teachers..." : "No teacher assigned"}</option>
+                {teachers.map((teacher) => <option key={teacher._id} value={teacher._id}>{teacher.name}</option>)}
+              </select>
+              {teachers.length === 0 && !loadingTeachers && (
+                <span style={{ display: "block", color: "#b54708", fontSize: 13, marginTop: 5 }}>
+                  Add a teacher first from <Link href="/admin/teacher" style={{ color: "#3157d5", fontWeight: 700 }}>Manage teachers</Link>.
                 </span>
               )}
             </label>

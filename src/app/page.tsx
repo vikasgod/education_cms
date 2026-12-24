@@ -2,8 +2,10 @@ import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Teacher } from "@/models/Teacher";
+import { CourseReview } from "@/models/CourseReview";
 import { getImageSrc } from "@/lib/image-url";
 import TeacherCarousel from "@/components/TeacherCarousel";
+import ReviewCarousel from "@/components/ReviewCarousel";
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
 
@@ -17,16 +19,19 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   let courses: any[] = [];
   let teacherMembers: any[] = [];
+  let studentReviews: any[] = [];
 
   try {
     await connectDB();
-    [courses, teacherMembers] = await Promise.all([
+    [courses, teacherMembers, studentReviews] = await Promise.all([
       Course.find({ published: true }).sort({ createdAt: -1 }).limit(3).lean(),
       Teacher.find({ active: true }).select("name role message imageUrl").sort({ createdAt: -1 }).limit(12).lean(),
+      CourseReview.find().sort({ createdAt: -1 }).limit(10).populate("userId", "name").populate("courseId", "title slug").lean(),
     ]);
   } catch {
     courses = [];
     teacherMembers = [];
+    studentReviews = [];
   }
 
   return (
@@ -80,6 +85,20 @@ export default async function Home() {
           imageUrl: member.imageUrl ? getImageSrc(member.imageUrl) : "",
         }))}
       />
+      {studentReviews.length > 0 && (
+        <section className="container" style={{ padding: "20px 0 65px" }}>
+          <ReviewCarousel
+            reviews={studentReviews.map((review: any) => ({
+              id: String(review._id),
+              studentName: review.userId?.name || "Student",
+              courseTitle: review.courseId?.title || "LearnHub course",
+              courseHref: review.courseId?.slug ? `/courses/${review.courseId.slug}` : undefined,
+              rating: review.rating,
+              comment: review.comment,
+            }))}
+          />
+        </section>
+      )}
     </main>
   );
 }

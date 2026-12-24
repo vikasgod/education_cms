@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import { Course } from "@/models/Course";
+import { CourseReview } from "@/models/CourseReview";
 import { getSession } from "@/lib/auth";
 import Link from "next/link";
 import AddToCartButton from "@/components/AddToCartButton";
 import CheckoutButton from "@/components/CheckoutButton";
+import ReviewCarousel from "@/components/ReviewCarousel";
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
 
@@ -49,9 +51,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function CourseDetails({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   await connectDB();
-  const course: any = await Course.findOne({ slug, published: true }).lean();
+  const course: any = await Course.findOne({ slug, published: true }).populate("teacherId", "name role").lean();
   if (!course) notFound();
   const session = await getSession();
+  const courseReviews: any[] = await CourseReview.find({ courseId: course._id })
+    .populate("userId", "name")
+    .sort({ createdAt: -1 })
+    .lean();
 
   return (
     <main className="container" style={{ maxWidth: 1120, padding: "60px 20px" }}>
@@ -60,6 +66,7 @@ export default async function CourseDetails({ params }: { params: Promise<{ slug
         <div>
           <p style={{ color: "#3157d5", fontWeight: 700 }}>{course.category || "ONLINE COURSE"}</p>
           <h1 style={{ fontSize: 40, lineHeight: 1.15 }}>{course.title}</h1>
+          {course.teacherId?.name && <p style={{ color: "#475467" }}>Instructor: <strong>{course.teacherId.name}</strong></p>}
           <p style={{ lineHeight: 1.8, color: "#667085" }}>{course.description}</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, color: "#475467", margin: "18px 0" }}>
             {course.level && <span className="card" style={{ padding: "8px 12px" }}>Level: {course.level}</span>}
@@ -80,6 +87,22 @@ export default async function CourseDetails({ params }: { params: Promise<{ slug
         <CourseList title="Prerequisites" items={course.requirements} />
         <CourseList title="Who this course is for" items={course.targetAudience} />
       </div>
+      <section style={{ marginTop: 42 }}>
+        <div className="card" style={{ maxWidth: 850, margin: "0 auto 20px" }}>
+          <h2 style={{ marginTop: 0 }}>Reviews for {course.title}</h2>
+          <p style={{ color: "#667085", marginBottom: 0 }}>{courseReviews.length} student {courseReviews.length === 1 ? "review" : "reviews"}</p>
+        </div>
+        <ReviewCarousel
+          title={`${course.title} reviews`}
+          reviews={courseReviews.map((review) => ({
+            id: String(review._id),
+            studentName: review.userId?.name || "Student",
+            courseTitle: course.title,
+            rating: review.rating,
+            comment: review.comment,
+          }))}
+        />
+      </section>
     </main>
   );
 }

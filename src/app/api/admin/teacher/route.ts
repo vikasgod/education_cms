@@ -9,6 +9,10 @@ export async function GET(req: NextRequest) {
   try {
     await requireAdmin();
     await connectDB();
+    if (req.nextUrl.searchParams.get("all") === "true") {
+      const teachers = await Teacher.find().select("name").sort({ name: 1 }).lean();
+      return NextResponse.json(teachers);
+    }
     const requestedPage = Number(req.nextUrl.searchParams.get("page") || "1");
     const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
     const limit = 10;

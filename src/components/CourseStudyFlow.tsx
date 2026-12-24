@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import CourseVideoPlayer from "@/components/CourseVideoPlayer";
 
 type ExamQuestion = {
@@ -35,6 +35,7 @@ export default function CourseStudyFlow({
   pdfUrl,
   examId,
   initiallyComplete,
+  initialReview,
 }: {
   courseId: string;
   title: string;
@@ -43,6 +44,7 @@ export default function CourseStudyFlow({
   pdfUrl?: string;
   examId: string | null;
   initiallyComplete: boolean;
+  initialReview: { rating: number; comment: string } | null;
 }) {
   const [videoComplete, setVideoComplete] = useState(initiallyComplete);
   const [pdfReviewed, setPdfReviewed] = useState(false);
@@ -53,6 +55,12 @@ export default function CourseStudyFlow({
   const [submittingExam, setSubmittingExam] = useState(false);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [error, setError] = useState("");
+  const [reviewRating, setReviewRating] = useState(initialReview?.rating ?? 5);
+  const [reviewComment, setReviewComment] = useState(initialReview?.comment ?? "");
+  const [hasReview, setHasReview] = useState(Boolean(initialReview));
+  const [savingReview, setSavingReview] = useState(false);
+  const [reviewNotice, setReviewNotice] = useState("");
+  const [reviewError, setReviewError] = useState("");
   const answerSaveQueue = useRef<Promise<void>>(Promise.resolve());
   const submittingRef = useRef(false);
 
@@ -92,6 +100,28 @@ export default function CourseStudyFlow({
       setError(progressError instanceof Error ? progressError.message : "Could not save video progress.");
     } finally {
       setSavingProgress(false);
+    }
+  }
+
+  async function saveReview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSavingReview(true);
+    setReviewError("");
+    setReviewNotice("");
+    try {
+      const response = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ courseId, rating: reviewRating, comment: reviewComment }),
+      });
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(result.error || "Could not save your review.");
+      setHasReview(true);
+      setReviewNotice("Your review has been saved. Thank you for sharing your experience!");
+    } catch (saveError) {
+      setReviewError(saveError instanceof Error ? saveError.message : "Could not save your review.");
+    } finally {
+      setSavingReview(false);
     }
   }
 
@@ -205,6 +235,28 @@ export default function CourseStudyFlow({
         )}
         {savingProgress && <p role="status">Saving video progress...</p>}
       </section>
+
+      {videoComplete && (
+        <section className="card" style={{ padding: 24 }}>
+          <h2 style={{ marginTop: 0 }}>Review this course</h2>
+          <p style={{ color: "#667085" }}>Share your feedback with students considering this course.</p>
+          {reviewError && <p role="alert" style={{ color: "#b42318" }}>{reviewError}</p>}
+          {reviewNotice && <p role="status" style={{ color: "#067647" }}>{reviewNotice}</p>}
+          <form onSubmit={saveReview}>
+            <label>Rating
+              <select value={reviewRating} onChange={(event) => setReviewRating(Number(event.target.value))}>
+                {[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} {rating === 1 ? "star" : "stars"}</option>)}
+              </select>
+            </label>
+            <label>Your review
+              <textarea required minLength={5} maxLength={1000} rows={4} value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} placeholder="What did you think of this course?" />
+            </label>
+            <button type="submit" className="btn" disabled={savingReview}>
+              {savingReview ? "Saving review..." : hasReview ? "Update review" : "Submit review"}
+            </button>
+          </form>
+        </section>
+      )}
 
       {videoComplete && (
         <section className="card" style={{ padding: 24 }}>

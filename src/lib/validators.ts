@@ -17,8 +17,10 @@ export const courseSchema = z.object({
   requirements: z.array(z.string().trim().min(2)).default([]),
   targetAudience: z.array(z.string().trim().min(2)).default([]),
   discountedPrice: z.number().min(0), pdfUrl: z.string().url().optional().or(z.literal("")),
+  teacherId: z.union([z.string().regex(/^[a-f\d]{24}$/i), z.literal("")]).optional().default(""),
   published: z.boolean().default(false)
-}).refine(v => v.discountedPrice <= v.actualPrice, { message: "Discounted price cannot exceed actual price" });
+}).refine(v => v.discountedPrice <= v.actualPrice, { message: "Discounted price cannot exceed actual price" })
+  .transform(({ teacherId, ...course }) => ({ ...course, teacherId: teacherId || null }));
 
 export const courseCategorySchema = z.object({
   name: z.string().trim().min(2, "Category name must have at least 2 characters")
