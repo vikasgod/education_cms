@@ -25,7 +25,7 @@ export default async function Admin() {
     ["Course categories", "/admin/categories"],
     ["Orders", "/admin/orders"],
     ["Coupons", "/admin/coupons"],
-    ["Our Team", "/admin/team"],
+    ["Our Teacher", "/admin/teacher"],
     ["Blogs", "/admin/blogs"],
   ];
 

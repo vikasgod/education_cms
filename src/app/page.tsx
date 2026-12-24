@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import { Course } from "@/models/Course";
-import { Testimonial } from "@/models/Testimonial";
+import { Teacher } from "@/models/Teacher";
 import { getImageSrc } from "@/lib/image-url";
 import TeacherCarousel from "@/components/TeacherCarousel";
 import type { Metadata } from "next";
@@ -16,17 +16,17 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   let courses: any[] = [];
-  let teamMembers: any[] = [];
+  let teacherMembers: any[] = [];
 
   try {
     await connectDB();
-    [courses, teamMembers] = await Promise.all([
+    [courses, teacherMembers] = await Promise.all([
       Course.find({ published: true }).sort({ createdAt: -1 }).limit(3).lean(),
-      Testimonial.find({ active: true }).select("name role message imageUrl").sort({ createdAt: -1 }).limit(12).lean(),
+      Teacher.find({ active: true }).select("name role message imageUrl").sort({ createdAt: -1 }).limit(12).lean(),
     ]);
   } catch {
     courses = [];
-    teamMembers = [];
+    teacherMembers = [];
   }
 
   return (
@@ -72,7 +72,7 @@ export default async function Home() {
       </section>
 
       <TeacherCarousel
-        members={teamMembers.map((member: any) => ({
+        members={teacherMembers.map((member: any) => ({
           id: String(member._id),
           name: member.name || "LearnHub team member",
           role: member.role || "",

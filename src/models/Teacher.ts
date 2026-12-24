@@ -1,5 +1,5 @@
 import mongoose, { Schema, models, model } from "mongoose";
-const TestimonialSchema = new Schema({
+const TeacherSchema = new Schema({
   name: String,
   role: String,
   message: String,
@@ -9,4 +9,4 @@ const TestimonialSchema = new Schema({
   rating: { type: Number, min: 1, max: 5, default: 5 },
   active: { type: Boolean, default: true },
 }, { timestamps: true });
-export const Testimonial = models.Testimonial || model("Testimonial", TestimonialSchema);
+export const Teacher = models.Teacher || model("Teacher", TeacherSchema);

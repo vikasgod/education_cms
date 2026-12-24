@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
-import { Testimonial } from "@/models/Testimonial";
+import { Teacher } from "@/models/Teacher";
 import { requireAdmin } from "@/lib/auth";
 import { errorResponse } from "@/lib/http";
-import { testimonialSchema } from "@/lib/validators";
+import { teacherSchema } from "@/lib/validators";
 
 export async function GET(req: NextRequest) {
   try {
@@ -13,8 +13,8 @@ export async function GET(req: NextRequest) {
     const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
     const limit = 10;
     const [items, total] = await Promise.all([
-      Testimonial.find().sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
-      Testimonial.countDocuments(),
+      Teacher.find().sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Teacher.countDocuments(),
     ]);
     return NextResponse.json({ items, total, page, pages: Math.max(1, Math.ceil(total / limit)), limit });
   } catch (error) {
@@ -25,9 +25,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     await requireAdmin();
-    const body = testimonialSchema.parse(await req.json());
+    const body = teacherSchema.parse(await req.json());
     await connectDB();
-    const item = await Testimonial.create(body);
+    const item = await Teacher.create(body);
     return NextResponse.json(item, { status: 201 });
   } catch (error) {
     return errorResponse(error);

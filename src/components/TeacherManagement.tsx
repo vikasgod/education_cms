@@ -7,7 +7,7 @@ import AdminPagination from "@/components/AdminPagination";
 import AdminImageUpload from "@/components/AdminImageUpload";
 import { getImageSrc } from "@/lib/image-url";
 
-type TeamForm = {
+type TeacherForm = {
   name: string;
   role: string;
   message: string;
@@ -17,21 +17,21 @@ type TeamForm = {
   active: boolean;
 };
 
-type TeamEntry = Omit<TeamForm, "skills"> & {
+type TeacherEntry = Omit<TeacherForm, "skills"> & {
   skills?: string[];
   _id: string;
   createdAt: string;
 };
 
-type TeamResponse = {
-  items: TeamEntry[];
+type TeacherResponse = {
+  items: TeacherEntry[];
   total: number;
   page: number;
   pages: number;
   error?: string;
 };
 
-const emptyForm: TeamForm = {
+const emptyForm: TeacherForm = {
   name: "",
   role: "",
   message: "",
@@ -42,9 +42,9 @@ const emptyForm: TeamForm = {
 };
 
 export default function TeacherManagement() {
-  const [form, setForm] = useState<TeamForm>(emptyForm);
+  const [form, setForm] = useState<TeacherForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [items, setItems] = useState<TeamEntry[]>([]);
+  const [items, setItems] = useState<TeacherEntry[]>([]);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
@@ -59,9 +59,9 @@ export default function TeacherManagement() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`/api/admin/testimonials?page=${requestedPage}`);
-      const data = (await response.json()) as TeamResponse;
-      if (!response.ok) throw new Error(data.error || "Could not load team members.");
+      const response = await fetch(`/api/admin/teacher?page=${requestedPage}`);
+      const data = (await response.json()) as TeacherResponse;
+      if (!response.ok) throw new Error(data.error || "Could not load teacher members.");
       if (data.items.length === 0 && requestedPage > 1) {
         await load(requestedPage - 1);
         return;
@@ -71,7 +71,7 @@ export default function TeacherManagement() {
       setPages(data.pages);
       setTotal(data.total);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Could not load team members.");
+      setError(loadError instanceof Error ? loadError.message : "Could not load teacher members.");
     } finally {
       setLoading(false);
     }
@@ -81,7 +81,7 @@ export default function TeacherManagement() {
     void load(1);
   }, [load]);
 
-  function startEdit(item: TeamEntry) {
+  function startEdit(item: TeacherEntry) {
     setEditingId(item._id);
     setForm({
       name: item.name || "",
@@ -109,7 +109,7 @@ export default function TeacherManagement() {
     setNotice("");
     try {
       const response = await fetch(
-        editingId ? `/api/admin/testimonials/${editingId}` : "/api/admin/testimonials",
+        editingId ? `/api/admin/teacher/${editingId}` : "/api/admin/teacher",
         {
           method: editingId ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
@@ -120,32 +120,32 @@ export default function TeacherManagement() {
         },
       );
       const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "Could not save team member.");
-      setNotice(editingId ? "Team member updated successfully." : "Team member added successfully.");
+      if (!response.ok) throw new Error(data.error || "Could not save teacher member.");
+      setNotice(editingId ? "Teacher member updated successfully." : "Teacher member added successfully.");
       setForm(emptyForm);
       setEditingId(null);
       await load(editingId ? page : 1);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Could not save team member.");
+      setError(saveError instanceof Error ? saveError.message : "Could not save teacher member.");
     } finally {
       setSaving(false);
     }
   }
 
-  async function remove(item: TeamEntry) {
-    if (!window.confirm(`Delete team member ${item.name}? This cannot be undone.`)) return;
+  async function remove(item: TeacherEntry) {
+    if (!window.confirm(`Delete teacher member ${item.name}? This cannot be undone.`)) return;
     setDeletingId(item._id);
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/admin/testimonials/${item._id}`, { method: "DELETE" });
+      const response = await fetch(`/api/admin/teacher/${item._id}`, { method: "DELETE" });
       const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "Could not delete team member.");
-      setNotice("Team member deleted.");
+      if (!response.ok) throw new Error(data.error || "Could not delete teacher member.");
+      setNotice("Teacher member deleted.");
       await load(items.length === 1 && page > 1 ? page - 1 : page);
       if (editingId === item._id) cancelEdit();
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : "Could not delete team member.");
+      setError(deleteError instanceof Error ? deleteError.message : "Could not delete teacher member.");
     } finally {
       setDeletingId(null);
     }
@@ -176,20 +176,20 @@ export default function TeacherManagement() {
           <section className="card">
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 22 }}>{editingId ? "Edit team member" : "Member information"}</h2>
+                <h2 style={{ margin: 0, fontSize: 22 }}>{editingId ? "Edit teacher member" : "Teacher information"}</h2>
                 <p style={{ color: "#667085", margin: "5px 0 0", fontSize: 14 }}>Add a name, role, background and skills.</p>
               </div>
               {editingId && <button type="button" className="btn secondary" onClick={cancelEdit}><X size={16} /> Cancel</button>}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <label>Team member name
+              <label>Teacher name
                 <input required minLength={2} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
               </label>
               <label>Job title or designation
                 <input value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value })} placeholder="e.g. Course Instructor" />
               </label>
               <label className="md:col-span-2">Short introduction
-                <textarea required rows={6} value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder="Write a brief introduction about this team member." />
+                <textarea required rows={6} value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder="Write a brief introduction about this teacher member." />
               </label>
               <label>Qualification
                 <input value={form.qualification} onChange={(event) => setForm({ ...form, qualification: event.target.value })} placeholder="e.g. M.Sc. Mathematics, B.Ed." />
@@ -224,8 +224,8 @@ export default function TeacherManagement() {
         {loading ? <div className="card">Loading team members...</div> : items.length === 0 ? (
           <div className="card" style={{ textAlign: "center", padding: 38 }}>
             <Users size={30} color="#3157d5" style={{ margin: "0 auto" }} />
-            <h3>No team members yet</h3>
-            <p style={{ color: "#667085" }}>Team profiles will appear here after you add them.</p>
+            <h3>No teacher members yet</h3>
+            <p style={{ color: "#667085" }}>Teacher profiles will appear here after you add them.</p>
           </div>
         ) : (
           <div className="card" style={{ padding: 0, overflow: "hidden" }}>
@@ -233,7 +233,7 @@ export default function TeacherManagement() {
               <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", minWidth: 780 }}>
                 <thead style={{ background: "#f8fafc", color: "#667085", fontSize: 12, textTransform: "uppercase" }}>
                   <tr>
-                    <th style={{ padding: "13px 16px" }}>Team member</th>
+                    <th style={{ padding: "13px 16px" }}>Teacher member</th>
                     <th style={{ padding: "13px 16px" }}>Introduction</th>
                     <th style={{ padding: "13px 16px" }}>Visibility</th>
                     <th style={{ padding: "13px 16px", textAlign: "right" }}>Actions</th>

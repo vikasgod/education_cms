@@ -49,7 +49,7 @@ export const blogSchema = z.object({
   published: z.boolean().default(false),
 });
 
-export const testimonialSchema = z.object({
+export const teacherSchema = z.object({
   name: z.string().trim().min(2, "Name must have at least 2 characters"),
   role: z.string().trim().optional().default(""),
   message: z.string().trim().min(1, "Introduction is required"),

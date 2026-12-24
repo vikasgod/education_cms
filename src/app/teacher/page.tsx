@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { connectDB } from "@/lib/db";
 import { createMetadata } from "@/lib/seo";
 import { getImageSrc } from "@/lib/image-url";
-import { Testimonial } from "@/models/Testimonial";
+import { Teacher } from "@/models/Teacher";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = createMetadata({
 
 export default async function TeacherPage() {
   await connectDB();
-  const members: any[] = await Testimonial.find({ active: true })
+  const members: any[] = await Teacher.find({ active: true })
     .select("name role message imageUrl")
     .sort({ createdAt: -1 })
     .lean();

@@ -5,14 +5,14 @@ import type { Metadata } from "next";
 import { connectDB } from "@/lib/db";
 import { createMetadata } from "@/lib/seo";
 import { getImageSrc } from "@/lib/image-url";
-import { Testimonial } from "@/models/Testimonial";
+import { Teacher } from "@/models/Teacher";
 
 export const dynamic = "force-dynamic";
 
-async function getTecherMember(memberId: string) {
+async function getTeacherMember(memberId: string) {
   if (!mongoose.isValidObjectId(memberId)) return null;
   await connectDB();
-  return Testimonial.findOne({ _id: memberId, active: true }).lean();
+  return Teacher.findOne({ _id: memberId, active: true }).lean();
 }
 
 export async function generateMetadata({
@@ -21,7 +21,7 @@ export async function generateMetadata({
   params: Promise<{ memberId: string }>;
 }): Promise<Metadata> {
   const { memberId } = await params;
-  const member: any = await getTecherMember(memberId);
+  const member: any = await getTeacherMember(memberId);
   if (!member) {
     return createMetadata({
       title: "Team Member Not Found",
@@ -39,13 +39,13 @@ export async function generateMetadata({
   });
 }
 
-export default async function TeamMemberDetails({
+export default async function TeacherMemberDetails({
   params,
 }: {
   params: Promise<{ memberId: string }>;
 }) {
   const { memberId } = await params;
-  const member: any = await getTecherMember(memberId);
+  const member: any = await getTeacherMember(memberId);
   if (!member) notFound();
 
   const skills = Array.isArray(member.skills) ? member.skills : [];
