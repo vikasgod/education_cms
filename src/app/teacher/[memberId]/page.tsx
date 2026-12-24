@@ -32,9 +32,9 @@ export async function generateMetadata({
   }
 
   return createMetadata({
-    title: `${member.name} | Our Team`,
+    title: `${member.name} | Our Teacher`,
     description: String(member.message || `${member.name} at LearnHub`).slice(0, 160),
-    path: `/team/${memberId}`,
+    path: `/teacher/${memberId}`,
     image: member.imageUrl ? getImageSrc(member.imageUrl) : undefined,
   });
 }
@@ -52,7 +52,7 @@ export default async function TeamMemberDetails({
 
   return (
     <main className="container team-detail-page">
-      <Link href="/teacher" className="team-back-link">← Back to our team</Link>
+      <Link href="/teacher" className="team-back-link">← Back to our teacher</Link>
       <article className="team-detail-card">
         <div className="team-detail-identity">
           {member.imageUrl ? (
@@ -63,7 +63,7 @@ export default async function TeamMemberDetails({
             </span>
           )}
           <div>
-            <p className="team-eyebrow">OUR TEAM</p>
+            <p className="team-eyebrow">OUR TEACHER</p>
             <h1>{member.name}</h1>
             {member.role && <p className="team-detail-role">{member.role}</p>}
           </div>

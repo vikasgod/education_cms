@@ -156,11 +156,11 @@ export default function TeacherManagement() {
       <Link href="/admin" style={{ color: "#3157d5", fontWeight: 700 }}>← Admin dashboard</Link>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 20, flexWrap: "wrap", margin: "8px 0 10px" }}>
         <div>
-          <h1 style={{ fontSize: 36, margin: 0 }}>Our Team</h1>
+          <h1 style={{ fontSize: 36, margin: 0 }}>Our Teacher</h1>
           <p style={{ color: "#667085", marginBottom: 0 }}>Manage the people and profiles displayed on your website.</p>
         </div>
         <div className="card" style={{ minWidth: 130, padding: "12px 18px" }}>
-          <span style={{ color: "#667085", fontSize: 13 }}>Team members</span>
+          <span style={{ color: "#667085", fontSize: 13 }}>Teacher members</span>
           <strong style={{ display: "block", fontSize: 26 }}>{total}</strong>
         </div>
       </header>

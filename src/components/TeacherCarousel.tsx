@@ -29,7 +29,7 @@ function TeacherCard({ member, position }: {
         </span>
       )}
       <div className="team-card-content">
-        <p className="team-eyebrow">OUR TEAM</p>
+        <p className="team-eyebrow">OUR TEACHER</p>
         <h3>{member.name}</h3>
         {member.role && <p className="team-role">{member.role}</p>}
         {member.bio && <p className="team-bio">{member.bio}</p>}
@@ -80,7 +80,7 @@ export default function TeamCarousel({ members }: { members: TeacherMember[] }) 
         <Link className="team-more-button text-center" href="/teacher">Explore more</Link>
         </header>
 
-        <div className="team-carousel" role="region" aria-roledescription="carousel" aria-label="Our team">
+        <div className="team-carousel" role="region" aria-roledescription="carousel" aria-label="Our teacher">
           <div className="team-stage" aria-live="polite">
             {visibleMembers.map(({ member, position }) => (
               <TeacherCard key={`${position}-${member.id}`} member={member} position={position} />

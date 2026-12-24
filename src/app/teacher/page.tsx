@@ -8,12 +8,12 @@ import { Testimonial } from "@/models/Testimonial";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = createMetadata({
-  title: "Our Team",
+  title: "Our Teacher",
   description: "Meet the people who guide and support your learning journey at LearnHub.",
-  path: "/team",
+  path: "/teacher",
 });
 
-export default async function TeamPage() {
+export default async function TeacherPage() {
   await connectDB();
   const members: any[] = await Testimonial.find({ active: true })
     .select("name role message imageUrl")
