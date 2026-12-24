@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Teacher } from "@/models/Teacher";
 import { CourseReview } from "@/models/CourseReview";
+import { CourseCategory } from "@/models/CourseCategory";
 import { getImageSrc } from "@/lib/image-url";
 import TeacherCarousel from "@/components/TeacherCarousel";
 import ReviewCarousel from "@/components/ReviewCarousel";
@@ -20,18 +21,21 @@ export default async function Home() {
   let courses: any[] = [];
   let teacherMembers: any[] = [];
   let studentReviews: any[] = [];
+  let categories: any[] = [];
 
   try {
     await connectDB();
-    [courses, teacherMembers, studentReviews] = await Promise.all([
+    [courses, teacherMembers, studentReviews, categories] = await Promise.all([
       Course.find({ published: true }).sort({ createdAt: -1 }).limit(3).lean(),
       Teacher.find({ active: true }).select("name role message imageUrl").sort({ createdAt: -1 }).limit(12).lean(),
       CourseReview.find().sort({ createdAt: -1 }).limit(10).populate("userId", "name").populate("courseId", "title slug").lean(),
+      CourseCategory.find().sort({ name: 1 }).select("name imageUrl").lean(),
     ]);
   } catch {
     courses = [];
     teacherMembers = [];
     studentReviews = [];
+    categories = [];
   }
 
   return (
@@ -75,6 +79,37 @@ export default async function Home() {
           {courses.length === 0 && <p className="card">Courses will appear here once the admin publishes them.</p>}
         </div>
       </section>
+
+      {categories.length > 0 && (
+        <section className="container" style={{ padding: "0 0 65px" }}>
+          <div style={{ marginBottom: 24 }}>
+            <p style={{ color: "#3157d5", fontWeight: 700, margin: "0 0 6px" }}>EXPLORE BY SUBJECT</p>
+            <h2 style={{ fontSize: 34, margin: 0 }}>Our categories</h2>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {categories.map((category: any) => (
+              <Link
+                key={String(category._id)}
+                href={`/courses?category=${encodeURIComponent(category.name)}`}
+                className="card"
+                style={{ overflow: "hidden", padding: 0, transition: "transform 150ms ease, box-shadow 150ms ease" }}
+              >
+                {category.imageUrl ? (
+                  <img src={getImageSrc(category.imageUrl)} alt={category.name} style={{ width: "100%", height: 140, display: "block", objectFit: "cover" }} />
+                ) : (
+                  <div style={{ height: 140, display: "grid", placeItems: "center", background: "linear-gradient(135deg,#eef3ff,#e8defa)", color: "#3157d5", fontSize: 42, fontWeight: 900 }}>
+                    {category.name.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <div style={{ padding: "15px 16px" }}>
+                  <strong style={{ display: "block", fontSize: 16 }}>{category.name}</strong>
+                  <span style={{ display: "block", marginTop: 5, color: "#667085", fontSize: 13 }}>Explore courses →</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <TeacherCarousel
         members={teacherMembers.map((member: any) => ({

@@ -26,6 +26,11 @@ export const courseCategorySchema = z.object({
   name: z.string().trim().min(2, "Category name must have at least 2 characters")
     .max(60, "Category name must have at most 60 characters")
     .transform(normalizeCategoryName),
+  imageUrl: z.union([
+    z.string().url(),
+    z.literal(""),
+    z.string().regex(/^\/(?:api\/)?uploads\/categories\/[a-f0-9-]+\.(jpg|png|webp)$/i),
+  ]).optional().default(""),
 });
 
 export const examSchema = z.object({

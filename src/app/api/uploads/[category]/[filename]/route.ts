@@ -16,7 +16,7 @@ const imageTypes: Record<string, string> = {
 export async function GET(_req: Request, { params }: RouteContext) {
   const { category, filename } = await params;
   const extension = path.extname(filename).slice(1).toLowerCase();
-  const validCategory = category === "blogs" || category === "testimonials";
+  const validCategory = category === "blogs" || category === "testimonials" || category === "categories";
   const validFilename = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(jpg|png|webp)$/i.test(filename);
 
   if (!validCategory || !validFilename || !imageTypes[extension]) {

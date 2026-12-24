@@ -2,15 +2,20 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import AdminImageUpload from "@/components/AdminImageUpload";
+import { getImageSrc } from "@/lib/image-url";
 
-type Category = { _id: string; name: string };
+type Category = { _id: string; name: string; imageUrl?: string };
 
 export default function AdminCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [name, setName] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -36,21 +41,39 @@ export default function AdminCategories() {
     void loadCategories();
   }, [loadCategories]);
 
-  async function addCategory(event: FormEvent<HTMLFormElement>) {
+  function startEdit(category: Category) {
+    setEditingId(category._id);
+    setName(category.name);
+    setImageUrl(category.imageUrl || "");
+    setError("");
+    setNotice("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setName("");
+    setImageUrl("");
+  }
+
+  async function saveCategory(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      const response = await fetch("/api/admin/categories", {
-        method: "POST",
+      const response = await fetch(
+        editingId ? `/api/admin/categories/${editingId}` : "/api/admin/categories",
+        {
+        method: editingId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name }),
-      });
+        body: JSON.stringify({ name, imageUrl }),
+        },
+      );
       const result = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not add category.");
-      setName("");
-      setNotice("Category added. It is now available in the course form.");
+      if (!response.ok) throw new Error(result.error || "Could not save category.");
+      setNotice(editingId ? "Category updated successfully." : "Category added. It is now available in the course form.");
+      cancelEdit();
       await loadCategories();
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "Could not add category.");
@@ -69,6 +92,7 @@ export default function AdminCategories() {
       const result = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(result.error || "Could not delete category.");
       setNotice("Category deleted.");
+      if (editingId === category._id) cancelEdit();
       await loadCategories();
     } catch (deleteError) {
       setError(deleteError instanceof Error ? deleteError.message : "Could not delete category.");
@@ -92,12 +116,27 @@ export default function AdminCategories() {
         </p>
       )}
 
-      <form className="card" onSubmit={addCategory}>
-        <label>New category name
-          <input required minLength={2} maxLength={60} value={name} onChange={(event) => setName(event.target.value)} placeholder="Web development" />
-        </label>
-        <button className="btn" disabled={saving} style={{ marginTop: 14 }}>
-          <Plus size={17} /> {saving ? "Adding..." : "Add category"}
+      <form className="card" onSubmit={saveCategory}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <div>
+            <h2 style={{ margin: 0, fontSize: 22 }}>{editingId ? "Edit category" : "Add category"}</h2>
+            <p style={{ color: "#667085", margin: "5px 0 0", fontSize: 14 }}>Categories appear on the homepage and in the course form.</p>
+          </div>
+          {editingId && <button type="button" className="btn secondary" onClick={cancelEdit}><X size={16} /> Cancel edit</button>}
+        </div>
+        <div className="category-form-grid" style={{ marginTop: 14 }}>
+          <label>Category name
+            <input required minLength={2} maxLength={60} value={name} onChange={(event) => setName(event.target.value)} placeholder="Web development" />
+          </label>
+          <AdminImageUpload
+            category="category"
+            imageUrl={imageUrl}
+            onImageChange={setImageUrl}
+            onUploadingChange={setUploadingImage}
+          />
+        </div>
+        <button className="btn" disabled={saving || uploadingImage} style={{ marginTop: 14 }}>
+          {saving ? "Saving..." : editingId ? <><Save size={17} /> Save changes</> : <><Plus size={17} /> Add category</>}
         </button>
       </form>
 
@@ -106,20 +145,34 @@ export default function AdminCategories() {
         {loading ? <p>Loading categories...</p> : categories.length === 0 ? (
           <p>No categories yet. Add one above.</p>
         ) : (
-          <ul style={{ display: "grid", gap: 8, marginBottom: 0, padding: 0, listStyle: "none" }}>
+          <ul style={{ display: "grid", gap: 10, marginBottom: 0, padding: 0, listStyle: "none" }}>
             {categories.map((category) => (
-              <li key={category._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, borderBottom: "1px solid #e7ebf2", padding: "8px 0" }}>
-                <span>{category.name}</span>
-                <button
-                  type="button"
-                  className="btn secondary"
-                  disabled={deletingId === category._id}
-                  onClick={() => void deleteCategory(category)}
-                  aria-label={`Delete ${category.name} category`}
-                  title="Delete category"
-                >
-                  <Trash2 size={16} /> {deletingId === category._id ? "Deleting..." : "Delete"}
-                </button>
+              <li key={category._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, border: "1px solid #e7ebf2", borderRadius: 12, padding: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  {category.imageUrl ? (
+                    <img src={getImageSrc(category.imageUrl)} alt="" style={{ width: 64, height: 54, objectFit: "cover", borderRadius: 8 }} />
+                  ) : (
+                    <span style={{ width: 64, height: 54, display: "grid", placeItems: "center", borderRadius: 8, background: "#eef3ff", color: "#3157d5", fontWeight: 800 }}>
+                      {category.name.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <strong>{category.name}</strong>
+                </div>
+                <div style={{ display: "flex", gap: 7 }}>
+                  <button type="button" className="btn secondary" onClick={() => startEdit(category)} aria-label={`Edit ${category.name} category`} title="Edit category">
+                    <Pencil size={16} /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    disabled={deletingId === category._id}
+                    onClick={() => void deleteCategory(category)}
+                    aria-label={`Delete ${category.name} category`}
+                    title="Delete category"
+                  >
+                    <Trash2 size={16} /> {deletingId === category._id ? "Deleting..." : "Delete"}
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const category = formData.get("category");
     const image = formData.get("image");
-    if (category !== "blog" && category !== "testimonial") {
+    if (category !== "blog" && category !== "testimonial" && category !== "category") {
       return NextResponse.json({ error: "Choose a valid image category" }, { status: 400 });
     }
     if (!(image instanceof File) || image.size === 0) {
@@ -46,12 +46,13 @@ export async function POST(req: NextRequest) {
     }
 
     const filename = `${randomUUID()}${extension}`;
-    const directory = path.join(process.cwd(), "public", "uploads", category === "blog" ? "blogs" : "testimonials");
+    const directoryName = category === "blog" ? "blogs" : category === "testimonial" ? "testimonials" : "categories";
+    const directory = path.join(process.cwd(), "public", "uploads", directoryName);
     await mkdir(directory, { recursive: true });
     await writeFile(path.join(directory, filename), bytes, { flag: "wx" });
 
     return NextResponse.json({
-      url: `/api/uploads/${category === "blog" ? "blogs" : "testimonials"}/${filename}`,
+      url: `/api/uploads/${directoryName}/${filename}`,
     }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Image upload failed";

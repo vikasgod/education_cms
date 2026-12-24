@@ -24,7 +24,7 @@ export async function GET() {
       }
     }
 
-    const categories = await CourseCategory.find().sort({ name: 1 }).select("name key").lean();
+    const categories = await CourseCategory.find().sort({ name: 1 }).select("name key imageUrl").lean();
     return NextResponse.json(categories);
   } catch (error) {
     return errorResponse(error);
@@ -34,9 +34,9 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     await requireAdmin();
-    const { name } = courseCategorySchema.parse(await request.json());
+    const { name, imageUrl } = courseCategorySchema.parse(await request.json());
     await connectDB();
-    const category = await CourseCategory.create({ name, key: getCategoryKey(name) });
+    const category = await CourseCategory.create({ name, imageUrl, key: getCategoryKey(name) });
     return NextResponse.json(category, { status: 201 });
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
