@@ -25,14 +25,14 @@ export default async function Admin() {
     ["Course categories", "/admin/categories"],
     ["Orders", "/admin/orders"],
     ["Coupons", "/admin/coupons"],
-    ["Testimonials", "/admin/testimonials"],
+    ["Our Team", "/admin/team"],
     ["Blogs", "/admin/blogs"],
   ];
 
   return (
     <main className="container" style={{ padding: "55px 0" }}>
       <h1 style={{ fontSize: 38 }}>Admin Dashboard</h1>
-      <p>CRM: manage courses, orders, coupons, testimonials and blogs.</p>
+      <p>CRM: manage courses, orders, coupons, team profiles and blogs.</p>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ marginTop: 25 }}>
         {[
           ["Total courses", courseCount, "/admin/courses"],

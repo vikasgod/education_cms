@@ -4,17 +4,18 @@ A custom LMS starter built with Next.js App Router, TypeScript, Tailwind CSS, Mo
 
 ## Included in this starter
 - Public home, about, contact, course listing/details and blog listing
+- Homepage team carousel with member photos, roles, introductions, qualifications, skills, controls and expandable profiles
 - Course management with learning outcomes, topics, prerequisites, target audience, level, language and duration
 - Admin-managed course categories with a category dropdown in course creation/editing
 - Student registration/login with hashed passwords and HTTP-only JWT cookie
 - Student profile/dashboard and paid course order list
-- Admin-only course, order, coupon, testimonial and blog management; blogs and testimonials support create, list, edit, delete and paginated admin views
-- Blog covers and testimonial photos can be uploaded as JPG, PNG or WebP (up to 5 MB) and are stored in `public/uploads`; use persistent writable storage when deploying
+- Admin-only course, order, coupon, team and blog management; blogs and team profiles support create, list, edit, delete and paginated admin views
+- Blog covers and team photos can be uploaded as JPG, PNG or WebP (up to 5 MB) and are stored in `public/uploads`; use persistent writable storage when deploying
 - Admin dashboard totals for courses, blogs and orders
 - Razorpay order creation and payment-signature verification endpoint
 - Course enrollment after verified payment
 - Admin-authored 10-question course exams, five-minute attempts, result review and certificates for scores of 70% or higher
-- MongoDB models for users, courses, orders, coupons, testimonials, blogs, progress, exams, attempts and certificates
+- MongoDB models for users, courses, orders, coupons, team profiles (stored in the existing testimonials collection), blogs, progress, exams, attempts and certificates
 
 ## Requirements
 - Node.js 20.9+
@@ -39,7 +40,7 @@ A custom LMS starter built with Next.js App Router, TypeScript, Tailwind CSS, Mo
 - Coupon creation UI and storage are included, but coupon validation/application is not yet wired into checkout. Add server-side validation, expiry/max-use checks and atomic usage increments before enabling coupon marketing.
 - Course pages let students add courses to a browser-persisted cart or buy directly. Cart checkout creates one Razorpay payment for the selected published courses, and verified payment enrolls each course. Configure `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` with test keys to try the checkout; use Razorpay's test payment methods before switching to live keys.
 - Razorpay payment verification endpoint is included. Production should also configure Razorpay webhooks and make webhook handling idempotent before accepting real payments.
-- Testimonials and blog admin APIs/screens are basic starter versions; edit/delete controls and full public detail pages can be added.
+- Team profiles and blogs can be created, edited, hidden and deleted in the admin; public blog detail pages are not included.
 - Profile editing, password reset, email verification, order invoice, certificate listing UI and PDF-derived MCQ extraction remain to be implemented.
 - Contact form uses a placeholder `mailto:` address. Replace it or connect a transactional email service.
 - Validate all user inputs, configure rate limiting, CSRF/origin checks, secure headers, logging, backups and privacy/terms pages before production.
@@ -52,7 +53,10 @@ A custom LMS starter built with Next.js App Router, TypeScript, Tailwind CSS, Mo
 - `/dashboard` student account
 - `/learn/[courseId]` purchased course
 - `/admin` admin home
-- `/admin/courses`, `/admin/orders`, `/admin/coupons`, `/admin/testimonials`, `/admin/blogs`
+- `/admin/courses`, `/admin/orders`, `/admin/coupons`, `/admin/team`, `/admin/blogs`
+- `/admin/testimonials` redirects to `/admin/team` for compatibility
+- `/team` active team-member list; select a member to view their details
+- `/team/[memberId]` public profile details for active team members
 - `/admin/categories` course category management
 - `/admin/exams` course exam authoring
 
@@ -64,4 +68,4 @@ Finish production workflows in this order:
 4. Coupon apply + order price calculation
 5. Razorpay webhook verification/idempotency
 6. Certificate listing UI
-7. Profile editing, blog detail, testimonial CRUD and contact email delivery
+7. Profile editing, blog detail, team profile CRUD and contact email delivery

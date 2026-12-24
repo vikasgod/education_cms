@@ -52,7 +52,9 @@ export const blogSchema = z.object({
 export const testimonialSchema = z.object({
   name: z.string().trim().min(2, "Name must have at least 2 characters"),
   role: z.string().trim().optional().default(""),
-  message: z.string().trim().min(1, "Testimonial message is required"),
+  message: z.string().trim().min(1, "Introduction is required"),
+  qualification: z.string().trim().max(250, "Qualification must be 250 characters or fewer").optional().default(""),
+  skills: z.array(z.string().trim().min(1).max(80)).max(20).optional().default([]),
   imageUrl: z.union([
     z.string().url(),
     z.literal(""),

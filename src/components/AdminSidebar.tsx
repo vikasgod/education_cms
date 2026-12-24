@@ -5,11 +5,11 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
-  MessageSquareQuote,
   Newspaper,
   ShoppingCart,
   Tags,
   TicketPercent,
+  Users,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -22,7 +22,7 @@ const navigation = [
   { label: "Course exams", href: "/admin/exams", icon: ClipboardList },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
   { label: "Pricing & Offers", href: "/admin/coupons", icon: TicketPercent },
-  { label: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote },
+  { label: "Our Team", href: "/admin/team", icon: Users },
   { label: "Blogs", href: "/admin/blogs", icon: Newspaper },
 ];
 
