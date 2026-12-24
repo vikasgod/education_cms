@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
      }}
     />
    </head>
-   <body><SiteChrome role={role} name={session?.name}>{children}</SiteChrome></body>
+   <body><SiteChrome role={role} name={session?.name} email={session?.email}>{children}</SiteChrome></body>
   </html>
  );
 }

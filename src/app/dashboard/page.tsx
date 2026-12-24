@@ -22,10 +22,11 @@ export default async function Dashboard() {
   if (s.role === "admin") redirect("/admin");
   await connectDB();
   const user: any = await User.findById(s.id).lean();
-  const orders: any[] = await Order.find({ userId: s.id, status: "paid" })
+  const orders: any[] = await Order.find({ userId: s.id })
     .populate("courseId", "title description imageUrl videoUrl")
     .sort({ createdAt: -1 })
     .lean();
+  const paidOrders = orders.filter((order) => order.status === "paid");
   return (
     <main className="container" style={{ padding: "55px 0" }}>
       <h1 style={{ fontSize: 38 }}>My Profile</h1>
@@ -33,7 +34,7 @@ export default async function Dashboard() {
         className="grid grid-cols-1 md:grid-cols-3 gap-5"
         style={{ marginTop: 24 }}
       >
-        <div className="card">
+        <div className="card" id="profile-details" style={{ scrollMarginTop: 24 }}>
           <h3>Profile details</h3>
           <p>{user?.name}</p>
           <p>{user?.email}</p>
@@ -41,18 +42,18 @@ export default async function Dashboard() {
         </div>
         <div className="card">
           <h3>My Courses</h3>
-          <b style={{ fontSize: 30 }}>{orders.length}</b>
+          <b style={{ fontSize: 30 }}>{paidOrders.length}</b>
           <p>Purchased courses</p>
         </div>
         <div className="card">
           <h3>My Orders</h3>
           <b style={{ fontSize: 30 }}>{orders.length}</b>
-          <p>Successful payments</p>
+          <p>All orders</p>
         </div>
       </div>
-      <h2 style={{ fontSize: 26, marginTop: 35 }}>My Courses</h2>
+      <h2 id="my-courses" style={{ fontSize: 26, marginTop: 35, scrollMarginTop: 24 }}>My Courses</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {orders.map((o: any) => (
+        {paidOrders.map((o: any) => (
           <div className="card" key={String(o._id)}>
             {o.courseId ? (
               <>
@@ -78,7 +79,39 @@ export default async function Dashboard() {
             )}
           </div>
         ))}
+        {paidOrders.length === 0 && <p className="card">You have not purchased any courses yet.</p>}
       </div>
+      <section id="my-orders" style={{ marginTop: 36, scrollMarginTop: 24 }}>
+        <h2 style={{ fontSize: 26, marginTop: 0 }}>My Orders</h2>
+        {orders.length === 0 ? (
+          <p className="card">Your orders will appear here after checkout.</p>
+        ) : (
+          <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", minWidth: 560, borderCollapse: "collapse", textAlign: "left" }}>
+                <thead style={{ background: "var(--surface-raised)", color: "var(--muted)", fontSize: 12, textTransform: "uppercase" }}>
+                  <tr>
+                    <th style={{ padding: "13px 16px" }}>Course</th>
+                    <th style={{ padding: "13px 16px" }}>Date</th>
+                    <th style={{ padding: "13px 16px" }}>Amount</th>
+                    <th style={{ padding: "13px 16px" }}>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.map((order: any) => (
+                    <tr key={String(order._id)} style={{ borderTop: "1px solid var(--border)" }}>
+                      <td style={{ padding: "13px 16px", fontWeight: 700 }}>{order.courseId?.title || "Course unavailable"}</td>
+                      <td style={{ padding: "13px 16px", whiteSpace: "nowrap" }}>{new Date(order.createdAt).toLocaleDateString("en-IN")}</td>
+                      <td style={{ padding: "13px 16px", whiteSpace: "nowrap" }}>₹{order.amount}</td>
+                      <td style={{ padding: "13px 16px", textTransform: "capitalize" }}>{order.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </section>
     </main>
   );
 }

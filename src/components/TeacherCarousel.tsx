@@ -73,12 +73,10 @@ export default function TeamCarousel({ members }: { members: TeacherMember[] }) 
   return (
     <section className="team-section" id="our-team">
       <div className="container team-section-inner">
-        <header className="team-heading">
-          <p className="team-heading-eyebrow">THE PEOPLE BEHIND LEARNHUB</p>
-          <h2>Meet our teacher</h2>
-          <p>Get to know the people who guide and support your learning journey.</p>
-        <Link className="team-more-button text-center" href="/teacher">Explore more</Link>
-        </header>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <p className="team-heading-eyebrow" style={{ color: "#3157d5", fontWeight: 700 }}>OUR TEACHER</p>
+        <Link href="/teacher">Explore more  →</Link>
+        </div>
 
         <div className="team-carousel" role="region" aria-roledescription="carousel" aria-label="Our teacher">
           <div className="team-stage" aria-live="polite">
@@ -110,6 +108,6 @@ export default function TeamCarousel({ members }: { members: TeacherMember[] }) 
           )}
         </div>
       </div>
-    </section>
+    </section> 
   );
 }
