@@ -86,7 +86,7 @@ export default async function Home() {
             <p style={{ color: "#3157d5", fontWeight: 700, margin: "0 0 6px" }}>EXPLORE BY SUBJECT</p>
             <h2 style={{ fontSize: 34, margin: 0 }}>Our categories</h2>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
             {categories.map((category: any) => (
               <Link
                 key={String(category._id)}
