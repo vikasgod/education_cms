@@ -22,7 +22,7 @@ const navigation = [
   { label: "Course exams", href: "/admin/exams", icon: ClipboardList },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
   { label: "Pricing & Offers", href: "/admin/coupons", icon: TicketPercent },
-  { label: "Our Team", href: "/admin/team", icon: Users },
+  { label: "Our Teacher", href: "/admin/teacher", icon: Users },
   { label: "Blogs", href: "/admin/blogs", icon: Newspaper },
 ];
 

@@ -24,7 +24,7 @@ export default async function TeamPage() {
     <main className="container team-list-page">
       <header className="team-list-heading">
         <p className="team-eyebrow">THE PEOPLE BEHIND LEARNHUB</p>
-        <h1>Meet the whole team</h1>
+        <h1>Meet the whole Teacher</h1>
         <p>Get to know our instructors and the people who support your learning.</p>
       </header>
 

@@ -3,7 +3,7 @@ import { connectDB } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Testimonial } from "@/models/Testimonial";
 import { getImageSrc } from "@/lib/image-url";
-import TeamCarousel from "@/components/TeamCarousel";
+import TeacherCarousel from "@/components/TeacherCarousel";
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
 
@@ -71,7 +71,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <TeamCarousel
+      <TeacherCarousel
         members={teamMembers.map((member: any) => ({
           id: String(member._id),
           name: member.name || "LearnHub team member",

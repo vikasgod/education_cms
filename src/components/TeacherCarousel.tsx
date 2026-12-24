@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
-export type TeamMember = {
+export type TeacherMember = {
   id: string;
   name: string;
   role: string;
@@ -12,8 +12,8 @@ export type TeamMember = {
   imageUrl: string;
 };
 
-function TeamCard({ member, position }: {
-  member: TeamMember;
+function TeacherCard({ member, position }: {
+  member: TeacherMember;
   position: "left" | "center" | "right";
 }) {
   return (
@@ -38,21 +38,21 @@ function TeamCard({ member, position }: {
   );
 }
 
-export default function TeamCarousel({ members }: { members: TeamMember[] }) {
+export default function TeamCarousel({ members }: { members: TeacherMember[] }) {
   const [activeIndex, setActiveIndex] = useState(members.length > 2 ? 1 : 0);
 
   if (members.length === 0) {
     return (
       <section className="team-section" id="our-team">
         <div className="container team-section-inner">
-          <h2>Meet our team</h2>
-          <p>Our team profiles are coming soon.</p>
+          <h2>Meet our Teacher</h2>
+          <p>Our teacher profiles are coming soon.</p>
         </div>
       </section>
     );
   }
 
-  const visibleMembers: Array<{ member: TeamMember; position: "left" | "center" | "right" }> =
+  const visibleMembers: Array<{ member: TeacherMember; position: "left" | "center" | "right" }> =
     members.length === 1
       ? [{ member: members[0], position: "center" }]
       : members.length === 2
@@ -75,14 +75,15 @@ export default function TeamCarousel({ members }: { members: TeamMember[] }) {
       <div className="container team-section-inner">
         <header className="team-heading">
           <p className="team-heading-eyebrow">THE PEOPLE BEHIND LEARNHUB</p>
-          <h2>Meet our team</h2>
+          <h2>Meet our teacher</h2>
           <p>Get to know the people who guide and support your learning journey.</p>
+        <Link className="team-more-button text-center" href="/teacher">Explore more</Link>
         </header>
 
         <div className="team-carousel" role="region" aria-roledescription="carousel" aria-label="Our team">
           <div className="team-stage" aria-live="polite">
             {visibleMembers.map(({ member, position }) => (
-              <TeamCard key={`${position}-${member.id}`} member={member} position={position} />
+              <TeacherCard key={`${position}-${member.id}`} member={member} position={position} />
             ))}
           </div>
           {members.length > 1 && (
@@ -108,8 +109,6 @@ export default function TeamCarousel({ members }: { members: TeamMember[] }) {
             </div>
           )}
         </div>
-
-        <Link className="team-more-button" href="/team">Meet the whole team</Link>
       </div>
     </section>
   );

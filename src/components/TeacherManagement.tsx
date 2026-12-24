@@ -41,7 +41,7 @@ const emptyForm: TeamForm = {
   active: true,
 };
 
-export default function TeamManagement() {
+export default function TeacherManagement() {
   const [form, setForm] = useState<TeamForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [items, setItems] = useState<TeamEntry[]>([]);
