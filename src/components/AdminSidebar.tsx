@@ -2,19 +2,24 @@
 
 import {
   BookOpen,
+  ClipboardList,
   LayoutDashboard,
   LogOut,
   MessageSquareQuote,
   Newspaper,
   ShoppingCart,
+  Tags,
   TicketPercent,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const navigation = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Courses", href: "/admin/courses", icon: BookOpen },
+  { label: "Course categories", href: "/admin/categories", icon: Tags },
+  { label: "Course exams", href: "/admin/exams", icon: ClipboardList },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
   { label: "Pricing & Offers", href: "/admin/coupons", icon: TicketPercent },
   { label: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote },
@@ -55,6 +60,7 @@ export default function AdminSidebar() {
         })}
       </nav>
       <div className="admin-sidebar-bottom">
+        <ThemeToggle />
         <Link href="/" className="admin-home-link">View public website</Link>
         <button type="button" className="admin-logout" onClick={logout}>
           <LogOut size={18} aria-hidden="true" />

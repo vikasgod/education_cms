@@ -1,2 +1,30 @@
-import {NextRequest,NextResponse} from "next/server";import {connectDB} from "@/lib/db";import {requireUser} from "@/lib/auth";import {Exam} from "@/models/Exam";import {ExamAttempt} from "@/models/ExamAttempt";import {Order} from "@/models/Order";import {Progress} from "@/models/Progress";import {Certificate} from "@/models/Certificate";
-export async function POST(req:NextRequest){try{const user=await requireUser();const {examId,answers}=await req.json();await connectDB();const exam:any=await Exam.findById(examId).lean();if(!exam||!exam.active)return NextResponse.json({error:"Exam unavailable"},{status:404});const order=await Order.findOne({userId:user.id,courseId:exam.courseId,status:"paid"});if(!order)return NextResponse.json({error:"Course not purchased"},{status:403});const progress=await Progress.findOne({userId:user.id,courseId:exam.courseId,videoKey:exam.videoKey,completed:true});if(!progress)return NextResponse.json({error:"Complete the video before taking this exam"},{status:403});if(!Array.isArray(answers)||answers.length!==exam.questions.length)return NextResponse.json({error:"Answer every question"},{status:400});let score=0;exam.questions.forEach((q:any,i:number)=>{if(Number(answers[i])===q.correctIndex)score++});const passed=score/exam.questions.length>=0.5;const attempt=await ExamAttempt.create({userId:user.id,examId,score,total:exam.questions.length,passed,answers});let certificate=null;if(passed){const certificateNo=`LH-${Date.now()}-${String(user.id).slice(-5)}`;certificate=await Certificate.create({userId:user.id,courseId:exam.courseId,attemptId:attempt._id,certificateNo});}return NextResponse.json({score,total:exam.questions.length,passed,certificateNo:certificate?.certificateNo||null})}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Exam submission failed"},{status:400})}}
+import mongoose from "mongoose";
+import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/auth";
+import { connectDB } from "@/lib/db";
+import { errorResponse } from "@/lib/http";
+import { finalizeExamAttempt, serializeExamAttempt, type ExamRecord, type AttemptRecord } from "@/lib/exam-attempt";
+import { Exam } from "@/models/Exam";
+import { ExamAttempt } from "@/models/ExamAttempt";
+
+export async function POST(request: NextRequest) {
+  try {
+    const user = await requireUser();
+    const body = await request.json() as { attemptId?: unknown };
+    if (typeof body.attemptId !== "string" || !mongoose.isValidObjectId(body.attemptId)) {
+      return NextResponse.json({ error: "Invalid exam attempt" }, { status: 400 });
+    }
+
+    await connectDB();
+    const attempt = await ExamAttempt.findOne({ _id: body.attemptId, userId: user.id }).lean<AttemptRecord>();
+    if (!attempt) return NextResponse.json({ error: "Exam attempt not found" }, { status: 404 });
+    const exam = await Exam.findById(attempt.examId).lean<ExamRecord>();
+    if (!exam) return NextResponse.json({ error: "Exam unavailable" }, { status: 404 });
+    const completed = attempt.status === "in_progress"
+      ? await finalizeExamAttempt(String(attempt._id))
+      : attempt;
+    return NextResponse.json(serializeExamAttempt(exam, completed));
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

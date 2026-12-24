@@ -11,17 +11,30 @@ type CourseForm = {
   imageUrl: string;
   videoUrl: string;
   pdfUrl: string;
+  category: string;
+  level: "Beginner" | "Intermediate" | "Advanced" | "All levels";
+  language: string;
+  duration: string;
+  learningOutcomes: string;
+  topics: string;
+  requirements: string;
+  targetAudience: string;
   actualPrice: string;
   discountedPrice: string;
   published: boolean;
 };
 
-type CourseItem = Omit<CourseForm, "actualPrice" | "discountedPrice"> & {
+type CourseItem = Omit<CourseForm, "actualPrice" | "discountedPrice" | "learningOutcomes" | "topics" | "requirements" | "targetAudience"> & {
   _id: string;
   actualPrice: number;
   discountedPrice: number;
+  learningOutcomes: string[];
+  topics: string[];
+  requirements: string[];
+  targetAudience: string[];
   createdAt: string;
 };
+type CategoryOption = { _id: string; name: string };
 
 const emptyForm: CourseForm = {
   title: "",
@@ -30,6 +43,14 @@ const emptyForm: CourseForm = {
   imageUrl: "",
   videoUrl: "",
   pdfUrl: "",
+  category: "",
+  level: "Beginner",
+  language: "",
+  duration: "",
+  learningOutcomes: "",
+  topics: "",
+  requirements: "",
+  targetAudience: "",
   actualPrice: "",
   discountedPrice: "",
   published: false,
@@ -37,9 +58,11 @@ const emptyForm: CourseForm = {
 
 export default function AdminCourses() {
   const [courses, setCourses] = useState<CourseItem[]>([]);
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [form, setForm] = useState<CourseForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingCategories, setLoadingCategories] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -61,9 +84,26 @@ export default function AdminCourses() {
     }
   }, []);
 
+  const loadCategories = useCallback(async () => {
+    setLoadingCategories(true);
+    try {
+      const response = await fetch("/api/admin/categories");
+      const data = (await response.json()) as CategoryOption[] | { error?: string };
+      if (!response.ok || !Array.isArray(data)) {
+        throw new Error(!Array.isArray(data) && data.error ? data.error : "Could not load course categories.");
+      }
+      setCategories(data);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Could not load course categories.");
+    } finally {
+      setLoadingCategories(false);
+    }
+  }, []);
+
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadCategories();
+  }, [load, loadCategories]);
 
   function startEdit(course: CourseItem) {
     setEditingId(course._id);
@@ -74,6 +114,14 @@ export default function AdminCourses() {
       imageUrl: course.imageUrl,
       videoUrl: course.videoUrl,
       pdfUrl: course.pdfUrl || "",
+      category: course.category || "",
+      level: course.level || "Beginner",
+      language: course.language || "",
+      duration: course.duration || "",
+      learningOutcomes: (course.learningOutcomes || []).join("\n"),
+      topics: (course.topics || []).join("\n"),
+      requirements: (course.requirements || []).join("\n"),
+      targetAudience: (course.targetAudience || []).join("\n"),
       actualPrice: String(course.actualPrice),
       discountedPrice: String(course.discountedPrice),
       published: course.published,
@@ -97,6 +145,10 @@ export default function AdminCourses() {
       ...form,
       actualPrice: Number(form.actualPrice),
       discountedPrice: Number(form.discountedPrice),
+      learningOutcomes: form.learningOutcomes.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
+      topics: form.topics.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
+      requirements: form.requirements.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
+      targetAudience: form.targetAudience.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
     };
 
     try {
@@ -161,6 +213,43 @@ export default function AdminCourses() {
             </label>
             <label className="md:col-span-2">Description
               <textarea required minLength={10} rows={4} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
+            </label>
+            <label>Category
+              <select required disabled={loadingCategories || categories.length === 0} value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>
+                <option value="">{loadingCategories ? "Loading categories..." : "Select a category"}</option>
+                {categories.map((category) => <option key={category._id} value={category.name}>{category.name}</option>)}
+              </select>
+              {categories.length === 0 && !loadingCategories && (
+                <span style={{ display: "block", color: "#b54708", fontSize: 13, marginTop: 5 }}>
+                  Add a category first from <Link href="/admin/categories" style={{ color: "#3157d5", fontWeight: 700 }}>Manage categories</Link>.
+                </span>
+              )}
+            </label>
+            <label>Level
+              <select required value={form.level} onChange={(event) => setForm({ ...form, level: event.target.value as CourseForm["level"] })}>
+                <option>Beginner</option>
+                <option>Intermediate</option>
+                <option>Advanced</option>
+                <option>All levels</option>
+              </select>
+            </label>
+            <label>Language
+              <input required minLength={2} value={form.language} onChange={(event) => setForm({ ...form, language: event.target.value })} placeholder="Hindi" />
+            </label>
+            <label>Course duration
+              <input required minLength={2} value={form.duration} onChange={(event) => setForm({ ...form, duration: event.target.value })} placeholder="6 hours" />
+            </label>
+            <label className="md:col-span-2">Learning outcomes <span style={{ color: "#667085", fontWeight: 400 }}>(one per line)</span>
+              <textarea required rows={3} value={form.learningOutcomes} onChange={(event) => setForm({ ...form, learningOutcomes: event.target.value })} placeholder={"Build responsive pages\nDeploy a production website"} />
+            </label>
+            <label className="md:col-span-2">Topics covered <span style={{ color: "#667085", fontWeight: 400 }}>(one per line)</span>
+              <textarea required rows={4} value={form.topics} onChange={(event) => setForm({ ...form, topics: event.target.value })} placeholder={"HTML basics\nCSS layouts\nResponsive design"} />
+            </label>
+            <label className="md:col-span-2">Prerequisites <span style={{ color: "#667085", fontWeight: 400 }}>(optional, one per line)</span>
+              <textarea rows={2} value={form.requirements} onChange={(event) => setForm({ ...form, requirements: event.target.value })} />
+            </label>
+            <label className="md:col-span-2">Who this course is for <span style={{ color: "#667085", fontWeight: 400 }}>(optional, one per line)</span>
+              <textarea rows={2} value={form.targetAudience} onChange={(event) => setForm({ ...form, targetAudience: event.target.value })} />
             </label>
             <label>Course image URL
               <input required type="url" value={form.imageUrl} onChange={(event) => setForm({ ...form, imageUrl: event.target.value })} placeholder="https://..." />

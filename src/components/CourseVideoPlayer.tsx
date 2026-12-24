@@ -1,25 +1,71 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Play, X } from "lucide-react";
 import { SAMPLE_YOUTUBE_VIDEO_ID } from "@/lib/youtube";
+
+type YouTubePlayer = { destroy: () => void };
+type YouTubeApi = {
+  Player: new (
+    iframe: HTMLIFrameElement,
+    options: { events: { onStateChange: (event: { data: number }) => void } },
+  ) => YouTubePlayer;
+  PlayerState: { ENDED: number };
+};
+
+declare global {
+  interface Window {
+    YT?: YouTubeApi;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
+let youtubeApiPromise: Promise<YouTubeApi> | null = null;
+
+function loadYouTubeApi() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (!youtubeApiPromise) {
+    youtubeApiPromise = new Promise((resolve, reject) => {
+      const previousCallback = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        previousCallback?.();
+        if (window.YT) resolve(window.YT);
+        else reject(new Error("YouTube player API did not initialize"));
+      };
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.onerror = () => reject(new Error("Could not load YouTube player API"));
+      document.head.appendChild(script);
+    });
+  }
+  return youtubeApiPromise;
+}
 
 export default function CourseVideoPlayer({
   videoId,
   title,
   posterUrl,
+  onVideoEnded,
   isSample = false,
 }: {
   videoId: string | null;
   title: string;
   posterUrl?: string;
+  onVideoEnded?: () => void;
   isSample?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [usingPoster, setUsingPoster] = useState(false);
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
+  const [completionWarning, setCompletionWarning] = useState("");
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const onVideoEndedRef = useRef(onVideoEnded);
   const playableVideoId = videoId || SAMPLE_YOUTUBE_VIDEO_ID;
   const youtubeThumbnail = `https://img.youtube.com/vi/${playableVideoId}/hqdefault.jpg`;
+
+  useEffect(() => {
+    onVideoEndedRef.current = onVideoEnded;
+  }, [onVideoEnded]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -29,6 +75,32 @@ export default function CourseVideoPlayer({
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !videoId || isSample || !onVideoEndedRef.current) return;
+    let disposed = false;
+    let player: YouTubePlayer | undefined;
+    setCompletionWarning("");
+    void loadYouTubeApi().then((api) => {
+      if (disposed || !iframeRef.current) return;
+      player = new api.Player(iframeRef.current, {
+        events: {
+          onStateChange: (event) => {
+            if (event.data === api.PlayerState.ENDED) onVideoEndedRef.current?.();
+          },
+        },
+      });
+    }).catch((error: unknown) => {
+      if (!disposed) {
+        console.error("Could not initialize YouTube completion tracking", error);
+        setCompletionWarning("Video completion could not be detected. Reload the page and try again.");
+      }
+    });
+    return () => {
+      disposed = true;
+      player?.destroy();
+    };
+  }, [isOpen, videoId, isSample]);
 
   return (
     <>
@@ -98,13 +170,15 @@ export default function CourseVideoPlayer({
             </header>
             <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", background: "#000" }}>
               <iframe
-                src={`https://www.youtube.com/embed/${playableVideoId}?autoplay=1&rel=0&controls=0&disablekb=1&fs=0`}
+                ref={iframeRef}
+                src={`https://www.youtube.com/embed/${playableVideoId}?autoplay=1&rel=0&controls=0&disablekb=1&fs=0&enablejsapi=1&playsinline=1`}
                 title={title}
                 allow="autoplay; encrypted-media; picture-in-picture"
                 referrerPolicy="strict-origin-when-cross-origin"
                 style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
               />
             </div>
+            {completionWarning && <p role="alert" style={{ color: "#fecaca", padding: "0 16px 12px", margin: 0 }}>{completionWarning}</p>}
           </section>
         </div>
       )}

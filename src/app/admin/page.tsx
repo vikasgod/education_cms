@@ -22,6 +22,7 @@ export default async function Admin() {
   ]);
   const sections = [
     ["Courses", "/admin/courses"],
+    ["Course categories", "/admin/categories"],
     ["Orders", "/admin/orders"],
     ["Coupons", "/admin/coupons"],
     ["Testimonials", "/admin/testimonials"],

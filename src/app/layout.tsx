@@ -23,5 +23,16 @@ export const dynamic = "force-dynamic";
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
  const session = await getSession();
  const role = session?.role === "admin" ? "admin" : session?.role === "student" ? "student" : undefined;
- return <html lang="en"><body><SiteChrome role={role} name={session?.name}>{children}</SiteChrome></body></html>;
+ return (
+  <html lang="en" suppressHydrationWarning>
+   <head>
+    <script
+     dangerouslySetInnerHTML={{
+      __html: `try{var t=localStorage.getItem("learnhub-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){console.warn("Could not initialize the theme preference",e);document.documentElement.dataset.theme="light"}`,
+     }}
+    />
+   </head>
+   <body><SiteChrome role={role} name={session?.name}>{children}</SiteChrome></body>
+  </html>
+ );
 }

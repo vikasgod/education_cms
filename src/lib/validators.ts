@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getYouTubeVideoId } from "@/lib/youtube";
+import { normalizeCategoryName } from "@/lib/course-category";
 
 const courseVideoSchema = z.string().trim().refine((videoUrl) => {
   if (z.string().url().safeParse(videoUrl).success) return true;
@@ -9,9 +10,31 @@ const courseVideoSchema = z.string().trim().refine((videoUrl) => {
 export const courseSchema = z.object({
   title: z.string().min(3), slug: z.string().min(3), description: z.string().min(10),
   imageUrl: z.string().url(), videoUrl: courseVideoSchema, actualPrice: z.number().min(0),
+  category: z.string().trim().min(2).transform(normalizeCategoryName), level: z.enum(["Beginner", "Intermediate", "Advanced", "All levels"]),
+  language: z.string().trim().min(2), duration: z.string().trim().min(2),
+  learningOutcomes: z.array(z.string().trim().min(2)).min(1),
+  topics: z.array(z.string().trim().min(2)).min(1),
+  requirements: z.array(z.string().trim().min(2)).default([]),
+  targetAudience: z.array(z.string().trim().min(2)).default([]),
   discountedPrice: z.number().min(0), pdfUrl: z.string().url().optional().or(z.literal("")),
   published: z.boolean().default(false)
 }).refine(v => v.discountedPrice <= v.actualPrice, { message: "Discounted price cannot exceed actual price" });
+
+export const courseCategorySchema = z.object({
+  name: z.string().trim().min(2, "Category name must have at least 2 characters")
+    .max(60, "Category name must have at most 60 characters")
+    .transform(normalizeCategoryName),
+});
+
+export const examSchema = z.object({
+  courseId: z.string().regex(/^[a-f\d]{24}$/i, "Choose a valid course"),
+  questions: z.array(z.object({
+    question: z.string().trim().min(5, "Question must have at least 5 characters"),
+    options: z.array(z.string().trim().min(1, "Enter all four answer options")).length(4),
+    correctIndex: z.number().int().min(0).max(3),
+  })).length(10, "An exam must contain exactly 10 questions"),
+  active: z.boolean().default(true),
+});
 
 export const blogSchema = z.object({
   title: z.string().trim().min(3, "Title must have at least 3 characters"),

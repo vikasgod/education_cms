@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { Course } from "@/models/Course";
+import { CourseCategory } from "@/models/CourseCategory";
 import { requireAdmin } from "@/lib/auth";
 import { errorResponse } from "@/lib/http";
 import { courseSchema } from "@/lib/validators";
+import { getCategoryKey } from "@/lib/course-category";
 
 type RouteContext = { params: Promise<{ courseId: string }> };
 
@@ -18,6 +20,9 @@ export async function PUT(req: NextRequest, { params }: RouteContext) {
 
     const body = courseSchema.parse(await req.json());
     await connectDB();
+    if (!await CourseCategory.exists({ key: getCategoryKey(body.category) })) {
+      return NextResponse.json({ error: "Select a category from the category list." }, { status: 400 });
+    }
     const course = await Course.findByIdAndUpdate(courseId, body, { new: true, runValidators: true });
     if (!course) return NextResponse.json({ error: "Course not found" }, { status: 404 });
     return NextResponse.json(course);
