@@ -31,7 +31,7 @@ export default async function TeamPage() {
       {members.length ? (
         <div className="team-list-grid">
           {members.map((member) => (
-            <Link className="team-list-card" href={`/team/${member._id}`} key={String(member._id)}>
+            <Link className="team-list-card" href={`/teacher/${member._id}`} key={String(member._id)}>
               {member.imageUrl ? (
                 <img className="team-list-avatar" src={getImageSrc(member.imageUrl)} alt={member.name || "Team member"} />
               ) : (

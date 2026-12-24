@@ -9,7 +9,7 @@ import { Testimonial } from "@/models/Testimonial";
 
 export const dynamic = "force-dynamic";
 
-async function getTeamMember(memberId: string) {
+async function getTecherMember(memberId: string) {
   if (!mongoose.isValidObjectId(memberId)) return null;
   await connectDB();
   return Testimonial.findOne({ _id: memberId, active: true }).lean();
@@ -21,12 +21,12 @@ export async function generateMetadata({
   params: Promise<{ memberId: string }>;
 }): Promise<Metadata> {
   const { memberId } = await params;
-  const member: any = await getTeamMember(memberId);
+  const member: any = await getTecherMember(memberId);
   if (!member) {
     return createMetadata({
       title: "Team Member Not Found",
       description: "The requested LearnHub team profile could not be found.",
-      path: `/team/${memberId}`,
+      path: `/teacher/${memberId}`,
       noIndex: true,
     });
   }
@@ -45,14 +45,14 @@ export default async function TeamMemberDetails({
   params: Promise<{ memberId: string }>;
 }) {
   const { memberId } = await params;
-  const member: any = await getTeamMember(memberId);
+  const member: any = await getTecherMember(memberId);
   if (!member) notFound();
 
   const skills = Array.isArray(member.skills) ? member.skills : [];
 
   return (
     <main className="container team-detail-page">
-      <Link href="/team" className="team-back-link">← Back to our team</Link>
+      <Link href="/teacher" className="team-back-link">← Back to our team</Link>
       <article className="team-detail-card">
         <div className="team-detail-identity">
           {member.imageUrl ? (
