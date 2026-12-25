@@ -12,7 +12,13 @@ export async function POST(req: NextRequest) {
                 { status: 400 });
         const normalizedEmail = String(email).trim().toLowerCase();
         await connectDB();
-        if (await User.findOne({ email: normalizedEmail }))
+        const existingUser = await User.findOne({ email: normalizedEmail });
+        if (existingUser && existingUser.role === "student" && existingUser.active === false)
+            return NextResponse.json(
+                { error: "This account is disconnected. Please contact the admin." },
+                { status: 403 }
+            );
+        if (existingUser)
             return NextResponse.json(
                 { error: "Email already registered" },
                 { status: 409 }

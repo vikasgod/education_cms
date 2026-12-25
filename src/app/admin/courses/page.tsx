@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, Pencil, Plus, Save, X } from "lucide-react";
+import { BookOpen, FileText, Pencil, Plus, Save, X } from "lucide-react";
+import AdminImageUpload from "@/components/AdminImageUpload";
 
 type CourseForm = {
   title: string;
@@ -71,6 +72,9 @@ export default function AdminCourses() {
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [loadingTeachers, setLoadingTeachers] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
+  const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [pdfFileName, setPdfFileName] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -151,6 +155,7 @@ export default function AdminCourses() {
       discountedPrice: String(course.discountedPrice),
       published: course.published,
     });
+    setPdfFileName(course.pdfUrl ? course.pdfUrl.split("/").pop() || "Uploaded PDF" : "");
     setNotice("");
     setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -159,10 +164,47 @@ export default function AdminCourses() {
   function cancelEdit() {
     setEditingId(null);
     setForm(emptyForm);
+    setPdfFileName("");
+  }
+
+  async function uploadPdf(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setError("Only PDF files are allowed.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError("PDF must be 10 MB or smaller.");
+      return;
+    }
+
+    setUploadingPdf(true);
+    setError("");
+    setNotice("");
+    try {
+      const body = new FormData();
+      body.append("image", file);
+      body.append("category", "pdf");
+      const response = await fetch("/api/admin/uploads", { method: "POST", body });
+      const result = (await response.json()) as { url?: string; error?: string };
+      if (!response.ok || !result.url) throw new Error(result.error || "Could not upload PDF.");
+      setForm((current) => ({ ...current, pdfUrl: result.url! }));
+      setPdfFileName(file.name);
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Could not upload PDF.");
+    } finally {
+      setUploadingPdf(false);
+    }
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (Number(form.discountedPrice) > Number(form.actualPrice)) {
+      setError("Discounted price must not be higher than the original price.");
+      return;
+    }
     setSaving(true);
     setError("");
     setNotice("");
@@ -195,6 +237,7 @@ export default function AdminCourses() {
       setNotice(editingId ? "Course updated successfully." : "Course added successfully.");
       setEditingId(null);
       setForm(emptyForm);
+      setPdfFileName("");
       await load();
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "Could not save course.");
@@ -204,15 +247,15 @@ export default function AdminCourses() {
   }
 
   return (
-    <main className="container" style={{ maxWidth: 1180, padding: "42px 24px 60px" }}>
+    <main className="container course-admin-page">
       <Link href="/admin" style={{ color: "#3157d5", fontWeight: 700 }}>← Admin dashboard</Link>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 20, flexWrap: "wrap", margin: "22px 0 28px" }}>
+      <header className="course-admin-header">
         <div>
           <p style={{ color: "#3157d5", fontSize: 13, fontWeight: 800, letterSpacing: 1, margin: "0 0 8px" }}>COURSE MANAGEMENT</p>
           <h1 style={{ fontSize: 36, margin: 0 }}>Courses</h1>
           <p style={{ color: "#667085", marginBottom: 0 }}>Create courses and update course details or pricing.</p>
         </div>
-        <div className="card" style={{ minWidth: 130, padding: "12px 18px" }}>
+        <div className="card course-count-card">
           <span style={{ color: "#667085", fontSize: 13 }}>All courses</span>
           <strong style={{ display: "block", fontSize: 26 }}>{courses.length}</strong>
         </div>
@@ -224,8 +267,8 @@ export default function AdminCourses() {
         </p>
       )}
 
-      <form onSubmit={save} style={{ marginBottom: 30 }}>
-        <section className="card">
+      <form onSubmit={save} className="course-admin-form">
+        <section className="card course-form-section">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <div>
               <h2 style={{ margin: 0, fontSize: 22 }}>{editingId ? "Edit course" : "Add a course"}</h2>
@@ -234,14 +277,14 @@ export default function AdminCourses() {
             {editingId && <button type="button" className="btn secondary" onClick={cancelEdit}><X size={16} /> Cancel edit</button>}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4" style={{ marginTop: 12 }}>
+          <div className="course-form-grid" style={{ marginTop: 18 }}>
             <label>Course title
               <input required minLength={3} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
             </label>
             <label>URL slug
               <input required minLength={3} value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} placeholder="course-url-slug" />
             </label>
-            <label className="md:col-span-2">Description
+            <label className="course-field-full">Description
               <textarea required minLength={10} rows={4} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
             </label>
             <label>Category
@@ -276,35 +319,73 @@ export default function AdminCourses() {
             </label>
             <label>Language
               <input required minLength={2} value={form.language} onChange={(event) => setForm({ ...form, language: event.target.value })} placeholder="Hindi" />
-            </label>
+            </label> 
             <label>Course duration
               <input required minLength={2} value={form.duration} onChange={(event) => setForm({ ...form, duration: event.target.value })} placeholder="6 hours" />
-            </label>
-            <label className="md:col-span-2">Learning outcomes <span style={{ color: "#667085", fontWeight: 400 }}>(one per line)</span>
-              <textarea required rows={3} value={form.learningOutcomes} onChange={(event) => setForm({ ...form, learningOutcomes: event.target.value })} placeholder={"Build responsive pages\nDeploy a production website"} />
-            </label>
-            <label className="md:col-span-2">Topics covered <span style={{ color: "#667085", fontWeight: 400 }}>(one per line)</span>
-              <textarea required rows={4} value={form.topics} onChange={(event) => setForm({ ...form, topics: event.target.value })} placeholder={"HTML basics\nCSS layouts\nResponsive design"} />
-            </label>
-            <label className="md:col-span-2">Prerequisites <span style={{ color: "#667085", fontWeight: 400 }}>(optional, one per line)</span>
-              <textarea rows={2} value={form.requirements} onChange={(event) => setForm({ ...form, requirements: event.target.value })} />
-            </label>
-            <label className="md:col-span-2">Who this course is for <span style={{ color: "#667085", fontWeight: 400 }}>(optional, one per line)</span>
-              <textarea rows={2} value={form.targetAudience} onChange={(event) => setForm({ ...form, targetAudience: event.target.value })} />
-            </label>
-            <label>Course video thumnail
-              <input required type="url" value={form.imageUrl} onChange={(event) => setForm({ ...form, imageUrl: event.target.value })} placeholder="https://..." />
             </label>
             <label>Course video URL or YouTube iframe
               <input required type="text" value={form.videoUrl} onChange={(event) => setForm({ ...form, videoUrl: event.target.value })} placeholder={'https://youtu.be/VIDEO_ID or <iframe src="..."></iframe>'} />
             </label>
-            <label>PDF file <span style={{ color: "#667085", fontWeight: 400 }}>(optional)</span>
-              <input type="url" value={form.pdfUrl} onChange={(event) => setForm({ ...form, pdfUrl: event.target.value })} placeholder="https://..." />
+            <div className="course-media-grid">
+              <div className="course-thumbnail-field">
+                <AdminImageUpload
+                  category="course"
+                  label="Course video thumbnail"
+                  imageUrl={form.imageUrl}
+                  onImageChange={(imageUrl) => setForm((current) => ({ ...current, imageUrl }))}
+                  onUploadingChange={setUploadingThumbnail}
+                />
+                {!form.imageUrl && <span className="course-required-note">Thumbnail is required.</span>}
+              </div>
+              <div className="admin-image-upload">
+                <div style={{ marginBottom: 12 }}>
+                  <strong style={{ display: "block", fontSize: 15 }}>PDF file <span style={{ color: "#667085", fontWeight: 400 }}>(optional)</span></strong>
+                  <span style={{ color: "#667085", fontSize: 13 }}>PDF only · Up to 10 MB</span>
+                </div>
+                {form.pdfUrl ? (
+                  <div className="course-pdf-preview">
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                      <FileText size={24} color="#3157d5" />
+                      <div style={{ minWidth: 0 }}>
+                        <strong style={{ display: "block", maxWidth: 520, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{pdfFileName || "Uploaded PDF"}</strong>
+                        <span style={{ color: "#667085", fontSize: 12 }}>PDF uploaded</span>
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <label className="btn secondary" style={{ cursor: uploadingPdf ? "wait" : "pointer", margin: 0 }}>
+                        {uploadingPdf ? "Uploading..." : "Replace PDF"}
+                        <input type="file" accept=".pdf,application/pdf" onChange={uploadPdf} disabled={uploadingPdf} aria-label="Replace course PDF" style={{ display: "none" }} />
+                      </label>
+                      <button type="button" className="btn secondary" onClick={() => { setForm((current) => ({ ...current, pdfUrl: "" })); setPdfFileName(""); }} disabled={uploadingPdf} style={{ color: "#b42318" }}>
+                        <X size={16} /> Remove
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label className="admin-image-upload-dropzone">
+                    <FileText size={26} />
+                    <strong>{uploadingPdf ? "Uploading PDF..." : "Upload PDF file"}</strong>
+                    <span style={{ color: "#667085", fontSize: 13 }}>Choose a PDF document</span>
+                    <input type="file" accept=".pdf,application/pdf" onChange={uploadPdf} disabled={uploadingPdf} aria-label="Upload course PDF" style={{ display: "none" }} />
+                  </label>
+                )}
+              </div>
+            </div>
+            <label className="course-field-full">Learning outcomes <span style={{ color: "#667085", fontWeight: 400 }}>(one per line)</span>
+              <textarea required rows={3} value={form.learningOutcomes} onChange={(event) => setForm({ ...form, learningOutcomes: event.target.value })} placeholder={"Build responsive pages\nDeploy a production website"} />
+            </label>
+            <label className="course-field-full">Topics covered <span style={{ color: "#667085", fontWeight: 400 }}>(one per line)</span>
+              <textarea required rows={4} value={form.topics} onChange={(event) => setForm({ ...form, topics: event.target.value })} placeholder={"HTML basics\nCSS layouts\nResponsive design"} />
+            </label>
+            <label className="course-field-full">Prerequisites <span style={{ color: "#667085", fontWeight: 400 }}>(optional, one per line)</span>
+              <textarea rows={2} value={form.requirements} onChange={(event) => setForm({ ...form, requirements: event.target.value })} />
+            </label>
+            <label className="course-field-full">Who this course is for <span style={{ color: "#667085", fontWeight: 400 }}>(optional, one per line)</span>
+              <textarea rows={2} value={form.targetAudience} onChange={(event) => setForm({ ...form, targetAudience: event.target.value })} />
             </label>
           </div>
         </section>
-
-        <section className="card" style={{ marginTop: 18 }}>
+        <section className="card course-form-section course-pricing-section">
           <h2 style={{ margin: 0, fontSize: 22 }}>Pricing</h2>
           <p style={{ color: "#667085", margin: "5px 0 10px", fontSize: 14 }}>Set the original price and the price students pay.</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -320,7 +401,7 @@ export default function AdminCourses() {
             <input type="checkbox" checked={form.published} onChange={(event) => setForm({ ...form, published: event.target.checked })} style={{ width: 17, height: 17, margin: 0 }} />
             Publish course on the website
           </label>
-          <button className="btn" disabled={saving}>
+          <button className="btn" disabled={saving || uploadingThumbnail || uploadingPdf || !form.imageUrl}>
             {saving ? "Saving..." : editingId ? <><Save size={17} /> Save changes</> : <><Plus size={17} /> Add course</>}
           </button>
         </section>

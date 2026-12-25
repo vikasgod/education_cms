@@ -9,14 +9,23 @@ const courseVideoSchema = z.string().trim().refine((videoUrl) => {
 
 export const courseSchema = z.object({
   title: z.string().min(3), slug: z.string().min(3), description: z.string().min(10),
-  imageUrl: z.string().url(), videoUrl: courseVideoSchema, actualPrice: z.number().min(0),
+  imageUrl: z.union([
+    z.string().url(),
+    z.string().regex(/^\/api\/uploads\/courses\/[a-f0-9-]+\.(jpg|png|webp)$/i),
+  ]),
+  videoUrl: courseVideoSchema, actualPrice: z.number().min(0),
   category: z.string().trim().min(2).transform(normalizeCategoryName), level: z.enum(["Beginner", "Intermediate", "Advanced", "All levels"]),
   language: z.string().trim().min(2), duration: z.string().trim().min(2),
   learningOutcomes: z.array(z.string().trim().min(2)).min(1),
   topics: z.array(z.string().trim().min(2)).min(1),
   requirements: z.array(z.string().trim().min(2)).default([]),
   targetAudience: z.array(z.string().trim().min(2)).default([]),
-  discountedPrice: z.number().min(0), pdfUrl: z.string().url().optional().or(z.literal("")),
+  discountedPrice: z.number().min(0),
+  pdfUrl: z.union([
+    z.string().url(),
+    z.string().regex(/^\/api\/uploads\/pdfs\/[a-f0-9-]+\.pdf$/i),
+    z.literal(""),
+  ]).optional(),
   teacherId: z.union([z.string().regex(/^[a-f\d]{24}$/i), z.literal("")]).optional().default(""),
   published: z.boolean().default(false)
 }).refine(v => v.discountedPrice <= v.actualPrice, { message: "Discounted price cannot exceed actual price" })

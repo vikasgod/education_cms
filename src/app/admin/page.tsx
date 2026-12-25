@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Blog } from "@/models/Blog";
 import { Order } from "@/models/Order";
+import { User } from "@/models/User";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +16,11 @@ export default async function Admin() {
   if (session.role !== "admin") redirect("/dashboard");
 
   await connectDB();
-  const [courseCount, blogCount, orderCount] = await Promise.all([
+  const [courseCount, blogCount, orderCount, studentCount] = await Promise.all([
     Course.countDocuments(),
     Blog.countDocuments(),
     Order.countDocuments(),
+    User.countDocuments({ role: "student" }),
   ]);
   const sections = [
     ["Courses", "/admin/courses"],
@@ -26,6 +28,7 @@ export default async function Admin() {
     ["Orders", "/admin/orders"],
     ["Coupons", "/admin/coupons"],
     ["Our Teacher", "/admin/teacher"],
+    ["Students", "/admin/students"],
     ["Blogs", "/admin/blogs"],
   ];
 
@@ -38,6 +41,7 @@ export default async function Admin() {
           ["Total courses", courseCount, "/admin/courses"],
           ["Total blogs", blogCount, "/admin/blogs"],
           ["Total orders", orderCount, "/admin/orders"],
+          ["Total students", studentCount, "/admin/students"],
         ].map(([label, count, href]) => (
           <Link className="card" href={String(href)} key={String(label)}>
             <p style={{ color: "#667085", margin: 0 }}>{label}</p>

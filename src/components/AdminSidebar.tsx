@@ -23,6 +23,7 @@ const navigation = [
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
   { label: "Pricing & Offers", href: "/admin/coupons", icon: TicketPercent },
   { label: "Our Teacher", href: "/admin/teacher", icon: Users },
+  { label: "Students", href: "/admin/students", icon: Users },
   { label: "Blogs", href: "/admin/blogs", icon: Newspaper },
 ];
 

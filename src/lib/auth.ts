@@ -13,7 +13,13 @@ export async function createSession(user: { _id: unknown; name: string; email: s
 export async function getSession() {
   const jar = await cookies(); const token = jar.get("lms_session")?.value;
   if (!token) return null;
-  try { const { payload } = await jwtVerify(token, secret); return { id: payload.sub!, email: String(payload.email), name: String(payload.name), role: String(payload.role) }; }
+  try {
+    const { payload } = await jwtVerify(token, secret);
+    await connectDB();
+    const user = await User.findById(payload.sub).select("name email role active");
+    if (!user || (String(user.role) === "student" && user.active === false)) return null;
+    return { id: payload.sub!, email: String(user.email), name: String(user.name), role: String(user.role) };
+  }
   catch { return null; }
 }
 export async function requireUser() {

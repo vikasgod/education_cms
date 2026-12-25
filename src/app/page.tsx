@@ -56,34 +56,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="container" style={{ padding: "65px 0" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div>
-            <p style={{ color: "#3157d5", fontWeight: 700 }}>POPULAR LEARNING</p>
-            <h2 style={{ fontSize: 34, margin: "5px 0 25px" }}>Explore our courses</h2>
-          </div>
-          <Link href="/courses">View all →</Link>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {courses.map((course: any) => (
-            <article className="card" key={String(course._id)}>
-              <img src={course.imageUrl} alt={course.title} style={{ width: "100%", height: 170, objectFit: "cover", borderRadius: 10 }} />
-              <h3 style={{ fontSize: 20, fontWeight: 800 }}>{course.title}</h3>
-              <p style={{ color: "#667085", lineHeight: 1.6 }}>{course.description.slice(0, 110)}...</p>
-              <b>₹{course.discountedPrice}</b>
-              <div style={{ marginTop: 15 }}>
-                <Link className="btn" href={`/courses/${course.slug}`}>View course</Link>
-              </div>
-            </article>
-          ))}
-          {courses.length === 0 && <p className="card">Courses will appear here once the admin publishes them.</p>}
-        </div>
-      </section>
-
       {categories.length > 0 && (
         <section className="container" style={{ padding: "0 0 65px" }}>
           <div style={{ marginBottom: 24 }}>
-            <p style={{ color: "#3157d5", fontWeight: 700, margin: "0 0 6px" }}>EXPLORE BY SUBJECT</p>
             <h2 style={{ fontSize: 34, margin: 0 }}>Our categories</h2>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
@@ -110,6 +85,30 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      <section className="container" style={{ padding: "65px 0" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div>
+            <p style={{ color: "#3157d5", fontWeight: 700 }}>POPULAR LEARNING</p>
+            <h2 style={{ fontSize: 34, margin: "5px 0 25px" }}>Explore our courses</h2>
+          </div>
+          <Link href="/courses">View all →</Link>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {courses.map((course: any) => (
+            <article className="card" key={String(course._id)}>
+              <img src={course.imageUrl} alt={course.title} style={{ width: "100%", height: 170, objectFit: "cover", borderRadius: 10 }} />
+              <h3 style={{ fontSize: 20, fontWeight: 800 }}>{course.title}</h3>
+              <p style={{ color: "#667085", lineHeight: 1.6 }}>{course.description.slice(0, 110)}...</p>
+              <b>₹{course.discountedPrice}</b>
+              <div style={{ marginTop: 15 }}>
+                <Link className="btn" href={`/courses/${course.slug}`}>View course</Link>
+              </div>
+            </article>
+          ))}
+          {courses.length === 0 && <p className="card">Courses will appear here once the admin publishes them.</p>}
+        </div>
+      </section>
 
       <TeacherCarousel
         members={teacherMembers.map((member: any) => ({

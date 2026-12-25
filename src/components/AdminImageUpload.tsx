@@ -5,10 +5,11 @@ import { ImagePlus, LoaderCircle, X } from "lucide-react";
 import { getImageSrc } from "@/lib/image-url";
 
 type AdminImageUploadProps = {
-  category: "blog" | "testimonial" | "category";
+  category: "blog" | "testimonial" | "category" | "course";
   imageUrl: string;
   onImageChange: (url: string) => void;
   onUploadingChange?: (uploading: boolean) => void;
+  label?: string;
 };
 
 export default function AdminImageUpload({
@@ -16,6 +17,7 @@ export default function AdminImageUpload({
   imageUrl,
   onImageChange,
   onUploadingChange,
+  label = "Image",
 }: AdminImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -55,7 +57,7 @@ export default function AdminImageUpload({
   return (
     <div className="admin-image-upload">
       <div style={{ marginBottom: 12 }}>
-        <strong style={{ display: "block", fontSize: 15 }}>Image</strong>
+        <strong style={{ display: "block", fontSize: 15 }}>{label}</strong>
         <span style={{ color: "#667085", fontSize: 13 }}>JPG, PNG or WebP · Up to 5 MB</span>
       </div>
       {imageUrl ? (
