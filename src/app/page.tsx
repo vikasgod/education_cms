@@ -7,6 +7,7 @@ import { CourseCategory } from "@/models/CourseCategory";
 import { getImageSrc } from "@/lib/image-url";
 import TeacherCarousel from "@/components/TeacherCarousel";
 import ReviewCarousel from "@/components/ReviewCarousel";
+import AddToCartButton from "@/components/AddToCartButton";
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
 
@@ -100,9 +101,20 @@ export default async function Home() {
               <img src={course.imageUrl} alt={course.title} style={{ width: "100%", height: 170, objectFit: "cover", borderRadius: 10 }} />
               <h3 style={{ fontSize: 20, fontWeight: 800 }}>{course.title}</h3>
               <p style={{ color: "#667085", lineHeight: 1.6 }}>{course.description.slice(0, 110)}...</p>
-              <b>₹{course.discountedPrice}</b>
-              <div style={{ marginTop: 15 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <b style={{ fontSize: 20 }}>₹{course.discountedPrice}</b>
+                {course.actualPrice > course.discountedPrice && (
+                  <>
+                    <span style={{ color: "#667085", textDecoration: "line-through", fontSize: 14 }}>₹{course.actualPrice}</span>
+                    <span style={{ borderRadius: 99, background: "#ecfdf3", color: "#067647", padding: "4px 8px", fontSize: 12, fontWeight: 800 }}>
+                      {Math.round(((course.actualPrice - course.discountedPrice) / course.actualPrice) * 100)}% OFF
+                    </span>
+                  </>
+                )}
+              </div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 15 }}>
                 <Link className="btn" href={`/courses/${course.slug}`}>View course</Link>
+                <AddToCartButton course={{ id: String(course._id), title: course.title, slug: course.slug, imageUrl: course.imageUrl, price: course.discountedPrice }} />
               </div>
             </article>
           ))}

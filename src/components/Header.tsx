@@ -125,6 +125,7 @@ export default function Header({ role, name, email }: HeaderProps) {
           {mobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
         </button>
         <div id="primary-navigation" className={`site-nav-links${mobileMenuOpen ? " is-open" : ""}`}>
+          <Link href="/" onClick={closeMobileMenu}>Home</Link>
           <Link href="/courses" onClick={closeMobileMenu}>Courses</Link>
           <Link href="/about" onClick={closeMobileMenu}>About</Link>
           <Link href="/blog" onClick={closeMobileMenu}>Blog</Link>

@@ -73,7 +73,17 @@ export default async function CourseDetails({ params }: { params: Promise<{ slug
             {course.language && <span className="card" style={{ padding: "8px 12px" }}>Language: {course.language}</span>}
             {course.duration && <span className="card" style={{ padding: "8px 12px" }}>Duration: {course.duration}</span>}
           </div>
-          <p><s style={{ color: "#98a2b3" }}>₹{course.actualPrice}</s> <b style={{ fontSize: 28 }}>₹{course.discountedPrice}</b></p>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            {course.actualPrice > course.discountedPrice && (
+              <s style={{ color: "#98a2b3" }}>₹{course.actualPrice}</s>
+            )}
+            <b style={{ fontSize: 28 }}>₹{course.discountedPrice}</b>
+            {course.actualPrice > course.discountedPrice && (
+              <span style={{ borderRadius: 99, background: "#ecfdf3", color: "#067647", padding: "5px 9px", fontSize: 13, fontWeight: 800 }}>
+                {Math.round(((course.actualPrice - course.discountedPrice) / course.actualPrice) * 100)}% OFF
+              </span>
+            )}
+          </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             {session ? <CheckoutButton courseIds={[String(course._id)]} /> : <Link className="btn" href="/login">Login to purchase</Link>}
             <AddToCartButton course={{ id: String(course._id), title: course.title, slug: course.slug, imageUrl: course.imageUrl, price: course.discountedPrice }} />

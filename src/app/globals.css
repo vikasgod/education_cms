@@ -711,6 +711,27 @@ label {
   box-shadow: var(--shadow);
 }
 
+.admin-table thead {
+  background: #f8fafc;
+  color: #667085;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.admin-table tbody tr {
+  border-top: 1px solid #edf0f5;
+}
+
+:root[data-theme="dark"] .admin-table thead {
+  background: var(--surface-raised) !important;
+  color: var(--muted) !important;
+  border-bottom: 1px solid var(--border);
+}
+
+:root[data-theme="dark"] .admin-table tbody tr {
+  border-top-color: var(--border);
+}
+
 :root[data-theme="dark"] input,
 :root[data-theme="dark"] textarea,
 :root[data-theme="dark"] select {

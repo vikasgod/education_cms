@@ -30,7 +30,31 @@ export default async function Courses({ searchParams }: { searchParams: Promise<
         </div>
       )}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {data.map((c:any)=><article className="card" key={String(c._id)}><img src={c.imageUrl} alt={c.title} style={{width:"100%",height:170,objectFit:"cover",borderRadius:10}}/><h2 style={{fontSize:22,fontWeight:800}}>{c.title}</h2><p>{c.description.slice(0,130)}...</p><b>₹{c.discountedPrice}</b><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:14}}><Link className="btn" href={`/courses/${c.slug}`}>Course details</Link><AddToCartButton course={{id:String(c._id),title:c.title,slug:c.slug,imageUrl:c.imageUrl,price:c.discountedPrice}}/></div></article>)}
+        {data.map((c:any)=>{
+          const discount = c.actualPrice > c.discountedPrice
+            ? Math.round(((c.actualPrice - c.discountedPrice) / c.actualPrice) * 100)
+            : 0;
+          return (
+            <article className="card" key={String(c._id)}>
+              <img src={c.imageUrl} alt={c.title} style={{width:"100%",height:170,objectFit:"cover",borderRadius:10}}/>
+              <h2 style={{fontSize:22,fontWeight:800}}>{c.title}</h2>
+              <p>{c.description.slice(0,130)}...</p>
+              <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+                <b style={{fontSize:20}}>₹{c.discountedPrice}</b>
+                {c.actualPrice > c.discountedPrice && (
+                  <>
+                    <span style={{color:"#667085",textDecoration:"line-through",fontSize:14}}>₹{c.actualPrice}</span>
+                    <span style={{borderRadius:99,background:"#ecfdf3",color:"#067647",padding:"4px 8px",fontSize:12,fontWeight:800}}>{discount}% OFF</span>
+                  </>
+                )}
+              </div>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:14}}>
+                <Link className="btn" href={`/courses/${c.slug}`}>Course details</Link>
+                <AddToCartButton course={{id:String(c._id),title:c.title,slug:c.slug,imageUrl:c.imageUrl,price:c.discountedPrice}}/>
+              </div>
+            </article>
+          );
+        })}
       </div>
       {!data.length&&<p className="card">No published courses found{selectedCategory ? ` in ${selectedCategory}` : " yet"}.</p>}
     </main>

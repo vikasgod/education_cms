@@ -61,6 +61,17 @@ const emptyForm: CourseForm = {
   published: false,
 };
 
+function createSlug(title: string) {
+  return title
+    .toLowerCase()
+    .trim()
+    .normalize("NFKD")
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export default function AdminCourses() {
   const router = useRouter();
   const [courses, setCourses] = useState<CourseItem[]>([]);
@@ -279,10 +290,29 @@ export default function AdminCourses() {
 
           <div className="course-form-grid" style={{ marginTop: 18 }}>
             <label>Course title
-              <input required minLength={3} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
+              <input
+                required
+                minLength={3}
+                value={form.title}
+                onChange={(event) => {
+                  const title = event.target.value;
+                  setForm((current) => ({
+                    ...current,
+                    title,
+                    slug: editingId ? current.slug : createSlug(title),
+                  }));
+                }}
+              />
             </label>
             <label>URL slug
-              <input required minLength={3} value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} placeholder="course-url-slug" />
+              <input
+                required
+                minLength={3}
+                value={form.slug}
+                readOnly={!editingId}
+                onChange={(event) => setForm({ ...form, slug: event.target.value })}
+                placeholder="course-url-slug"
+              />
             </label>
             <label className="course-field-full">Description
               <textarea required minLength={10} rows={4} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
