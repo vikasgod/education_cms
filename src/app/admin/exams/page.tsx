@@ -254,8 +254,8 @@ export default function AdminExams() {
         ) : (
           <div className="card" style={{ padding: 0, overflow: "hidden" }}>
             <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", minWidth: 650 }}>
-                <thead style={{ background: "#f8fafc", color: "#667085", fontSize: 12, textTransform: "uppercase" }}>
+              <table className="admin-table" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", minWidth: 650 }}>
+                <thead>
                   <tr>
                     <th style={{ padding: "13px 16px" }}>Course</th>
                     <th style={{ padding: "13px 16px" }}>Questions</th>

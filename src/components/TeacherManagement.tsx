@@ -31,6 +31,11 @@ type TeacherResponse = {
   error?: string;
 };
 
+function shortenText(value: string, maxLength: number) {
+  const text = value.trim();
+  return text.length > maxLength ? `${text.slice(0, maxLength).trimEnd()}...` : text;
+}
+
 const emptyForm: TeacherForm = {
   name: "",
   role: "",
@@ -230,9 +235,10 @@ export default function TeacherManagement() {
         ) : (
           <div className="card" style={{ padding: 0, overflow: "hidden" }}>
             <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", minWidth: 780 }}>
-                <thead style={{ background: "#f8fafc", color: "#667085", fontSize: 12, textTransform: "uppercase" }}>
+              <table className="admin-table" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", minWidth: 780 }}>
+                <thead>
                   <tr>
+                    <th style={{ padding: "13px 16px" }}>Sr.No.</th>
                     <th style={{ padding: "13px 16px" }}>Teacher member</th>
                     <th style={{ padding: "13px 16px" }}>Introduction</th>
                     <th style={{ padding: "13px 16px" }}>Visibility</th>
@@ -242,6 +248,7 @@ export default function TeacherManagement() {
                 <tbody>
                   {items.map((item) => (
                     <tr key={item._id} style={{ borderTop: "1px solid #edf0f5" }}>
+                      <td style={{ padding: "10px 12px" }}>{(page - 1) * 10 + items.indexOf(item) + 1}</td>
                       <td style={{ padding: "13px 16px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 210 }}>
                           {item.imageUrl
@@ -254,9 +261,13 @@ export default function TeacherManagement() {
                         </div>
                       </td>
                       <td style={{ padding: "13px 16px", maxWidth: 380 }}>
-                        <span style={{ color: "#475467", display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden", lineHeight: 1.5 }}>{item.message}</span>
+                        <span
+                          title={item.message}
+                          style={{ display: "block", maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#475467", lineHeight: 1.5 }}
+                        >
+                          {shortenText(item.message, 48)}
+                        </span>
                         {item.qualification && <small style={{ display: "block", color: "#667085", marginTop: 4 }}>Qualification: {item.qualification}</small>}
-                        {item.skills?.length ? <small style={{ display: "block", color: "#667085", marginTop: 3 }}>Skills: {item.skills.join(", ")}</small> : null}
                       </td>
                       <td style={{ padding: "13px 16px" }}>
                         <span style={{ padding: "5px 10px", borderRadius: 99, background: item.active ? "#ecfdf3" : "#f2f4f7", color: item.active ? "#067647" : "#475467", fontSize: 12, fontWeight: 700 }}>

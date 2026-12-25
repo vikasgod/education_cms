@@ -729,7 +729,7 @@ label {
 }
 
 :root[data-theme="dark"] .admin-table tbody tr {
-  border-top-color: var(--border);
+  border-top-color: var(--border) !important;
 }
 
 :root[data-theme="dark"] input,

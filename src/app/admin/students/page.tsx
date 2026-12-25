@@ -234,9 +234,10 @@ export default function AdminStudents() {
           </div>
         ) : (
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", minWidth: 820 }}>
-              <thead style={{ background: "#f8fafc", color: "#667085", fontSize: 12, textTransform: "uppercase" }}>
+            <table className="admin-table" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", minWidth: 820 }}>
+              <thead>
                 <tr>
+                  <th style={{ padding: "13px 16px" }}>Sr.No.</th>
                   <th style={{ padding: "13px 16px" }}>Student</th>
                   <th style={{ padding: "13px 16px" }}>Phone</th>
                   <th style={{ padding: "13px 16px" }}>Joined</th>
@@ -249,6 +250,7 @@ export default function AdminStudents() {
                   const active = student.active !== false;
                   return (
                     <tr key={student._id} style={{ borderTop: "1px solid #edf0f5" }}>
+                      <td style={{ padding: "13px 16px" }}>{students.indexOf(student) + 1}</td>
                       <td style={{ padding: "13px 16px" }}>
                         <strong style={{ display: "block" }}>{student.name}</strong>
                         <span style={{ color: "#667085", fontSize: 13 }}>{student.email}</span>

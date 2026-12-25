@@ -88,8 +88,8 @@ export default async function Dashboard() {
         ) : (
           <div className="card" style={{ padding: 0, overflow: "hidden" }}>
             <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", minWidth: 560, borderCollapse: "collapse", textAlign: "left" }}>
-                <thead style={{ background: "var(--surface-raised)", color: "var(--muted)", fontSize: 12, textTransform: "uppercase" }}>
+              <table className="admin-table" style={{ width: "100%", minWidth: 560, borderCollapse: "collapse", textAlign: "left" }}>
+                <thead>
                   <tr>
                     <th style={{ padding: "13px 16px" }}>Course</th>
                     <th style={{ padding: "13px 16px" }}>Date</th>
