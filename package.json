@@ -14,15 +14,17 @@
     "lucide-react": "^0.468.0",
     "mongoose": "^8.9.5",
     "next": "^15.1.4",
+    "nodemailer": "^11.4.0",
     "pdf-lib": "^1.17.1",
+    "razorpay": "^2.9.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "razorpay": "^2.9.5",
     "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.10.5",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.0.6",
     "@types/react-dom": "^19.0.3",
     "autoprefixer": "^10.4.20",

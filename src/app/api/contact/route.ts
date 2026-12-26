@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { ContactMessage } from "@/models/ContactMessage";
+
+export const runtime = "nodejs";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -26,31 +29,33 @@ export async function POST(request: Request) {
     }
 
     const submission = await ContactMessage.create(input.data);
-    const apiKey = process.env.RESEND_API_KEY?.trim();
+    const host = process.env.SMTP_HOST?.trim();
+    const port = Number(process.env.SMTP_PORT?.trim() || "587");
+    const user = process.env.SMTP_USER?.trim();
+    const pass = process.env.SMTP_PASS;
     const from = process.env.CONTACT_FROM_EMAIL?.trim();
     let confirmationSent = false;
 
-    if (apiKey && from) {
+    if (host && user && pass && from && Number.isInteger(port) && port > 0 && port <= 65535) {
       try {
-        const replyTo = process.env.CONTACT_EMAIL?.trim();
-        const response = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            "Idempotency-Key": `contact-confirmation/${submission.id}`,
-          },
-          body: JSON.stringify({
-            from,
-            to: [input.data.email],
-            reply_to: replyTo || undefined,
-            subject: "LearnHub received your message",
-            text: "Thank you for contacting LearnHub. We received your message and will reply to this email address.",
-          }),
-          signal: AbortSignal.timeout(10_000),
+        const transport = nodemailer.createTransport({
+          host,
+          port,
+          secure: port === 465,
+          requireTLS: port !== 465,
+          auth: { user, pass },
+          connectionTimeout: 10_000,
+          greetingTimeout: 10_000,
+          socketTimeout: 15_000,
         });
-        confirmationSent = response.ok;
-        if (!response.ok) console.error("Contact confirmation email rejected", response.status);
+        const info = await transport.sendMail({
+          from,
+          to: input.data.email,
+          replyTo: process.env.CONTACT_EMAIL?.trim() || undefined,
+          subject: "LearnHub received your message",
+          text: "Thank you for contacting LearnHub. We received your message and will reply to this email address.",
+        });
+        confirmationSent = info.accepted.length > 0;
       } catch {
         console.error("Contact confirmation email request failed");
       }
