@@ -41,7 +41,13 @@ export default async function Home() {
 
   return (
     <main>
-      <section style={{ background: "linear-gradient(115deg,#14213d,#3157d5)", color: "white", padding: "90px 0" }}>
+      <section
+        style={{
+          background: "url('/landing-hero.webp') left center / cover no-repeat",
+          color: "white",
+          padding: "90px 0",
+        }}
+      >
         <div className="container">
           <p style={{ color: "#cbd8ff", fontWeight: 700 }}>YOUR LEARNING JOURNEY STARTS HERE</p>
           <h1 style={{ fontSize: "clamp(38px,6vw,64px)", maxWidth: 760, lineHeight: 1.08, margin: "15px 0" }}>

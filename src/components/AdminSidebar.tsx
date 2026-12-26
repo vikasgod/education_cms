@@ -7,6 +7,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
+  Mail,
   Newspaper,
   ShoppingCart,
   Tags,
@@ -27,6 +28,8 @@ const navigation = [
   { label: "Our Teacher", href: "/admin/teacher", icon: Users },
   { label: "Students", href: "/admin/students", icon: Users },
   { label: "Blogs", href: "/admin/blogs", icon: Newspaper },
+  { label: "Blog Categories", href: "/admin/blog-categories", icon: Tags },
+  { label: "Contact messages", href: "/admin/contact", icon: Mail },
 ];
 
 export default function AdminSidebar() {

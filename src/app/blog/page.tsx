@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import { Blog } from "@/models/Blog";
+import { BlogCategory } from "@/models/BlogCategory";
 import { getImageSrc } from "@/lib/image-url";
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
@@ -18,6 +19,8 @@ type BlogCard = {
   slug: string;
   excerpt?: string;
   imageUrl?: string;
+  authorName?: string;
+  categoryId?: { name: string } | null;
 };
 
 export default async function BlogPage() {
@@ -25,7 +28,8 @@ export default async function BlogPage() {
   try {
     await connectDB();
     posts = await Blog.find({ published: true })
-      .select("title slug excerpt imageUrl")
+      .select("title slug excerpt imageUrl authorName categoryId")
+      .populate({ path: "categoryId", model: BlogCategory, select: "name" })
       .sort({ createdAt: -1 })
       .lean<BlogCard[]>();
   } catch {
@@ -44,6 +48,12 @@ export default async function BlogPage() {
             <h2>
               {post.slug ? <Link href={`/blog/${encodeURIComponent(post.slug)}`}>{post.title}</Link> : post.title}
             </h2>
+            {(post.authorName || post.categoryId) && (
+              <p className="flex flex-wrap gap-x-3 text-sm">
+                {post.authorName && <span>By {post.authorName}</span>}
+                {post.categoryId && <span>{post.categoryId.name}</span>}
+              </p>
+            )}
             <p>{post.excerpt}</p>
           </article>
         ))}

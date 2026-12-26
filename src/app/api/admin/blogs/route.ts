@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Blog } from "@/models/Blog";
+import { BlogCategory } from "@/models/BlogCategory";
 import { requireAdmin } from "@/lib/auth";
 import { errorResponse } from "@/lib/http";
 import { blogSchema } from "@/lib/validators";
@@ -27,6 +28,9 @@ export async function POST(req: NextRequest) {
     await requireAdmin();
     const body = blogSchema.parse(await req.json());
     await connectDB();
+    if (body.categoryId && !await BlogCategory.exists({ _id: body.categoryId })) {
+      return NextResponse.json({ error: "Select an existing blog category." }, { status: 400 });
+    }
     const item = await Blog.create(body);
     return NextResponse.json(item, { status: 201 });
   } catch (error) {

@@ -57,6 +57,8 @@ export const blogSchema = z.object({
   slug: z.string().trim().min(3, "Slug must have at least 3 characters"),
   excerpt: z.string().optional().default(""),
   content: z.string().trim().min(1, "Content is required"),
+  authorName: z.string().trim().max(100).optional(),
+  categoryId: z.string().regex(/^[a-f\d]{24}$/i, "Select a valid blog category").nullable().optional(),
   imageUrl: z.union([
     z.string().url(),
     z.literal(""),

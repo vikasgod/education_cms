@@ -30,6 +30,8 @@ export default async function Admin() {
     ["Our Teacher", "/admin/teacher"],
     ["Students", "/admin/students"],
     ["Blogs", "/admin/blogs"],
+    ["Blog Categories", "/admin/blog-categories"],
+    ["Contact messages", "/admin/contact"],
   ];
 
   return (

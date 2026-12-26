@@ -16,6 +16,8 @@ type BlogForm = {
   slug: string;
   excerpt: string;
   content: string;
+  authorName: string;
+  categoryId: string | null;
   imageUrl: string;
   published: boolean;
 };
@@ -24,6 +26,8 @@ type BlogEntry = BlogForm & {
   _id: string;
   createdAt: string;
 };
+
+type BlogCategory = { _id: string; name: string };
 
 type BlogResponse = {
   items: BlogEntry[];
@@ -38,6 +42,8 @@ const emptyForm: BlogForm = {
   slug: "",
   excerpt: "",
   content: "",
+  authorName: "",
+  categoryId: null,
   imageUrl: "",
   published: false,
 };
@@ -55,6 +61,9 @@ export default function Blogs() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [categories, setCategories] = useState<BlogCategory[]>([]);
+  const [categoryError, setCategoryError] = useState("");
+  const [loadingCategories, setLoadingCategories] = useState(true);
 
   const load = useCallback(async (requestedPage: number) => {
     setLoading(true);
@@ -84,6 +93,19 @@ export default function Blogs() {
     void load(1);
   }, [load]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    apiRequest<BlogCategory[]>("/api/admin/blog-categories", { signal: controller.signal }, "Could not load blog categories.")
+      .then(setCategories)
+      .catch(() => {
+        if (!controller.signal.aborted) setCategoryError("Could not load blog categories.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingCategories(false);
+      });
+    return () => controller.abort();
+  }, []);
+
   function startEdit(blog: BlogEntry) {
     setEditingId(blog._id);
     setForm({
@@ -91,6 +113,8 @@ export default function Blogs() {
       slug: blog.slug,
       excerpt: blog.excerpt || "",
       content: blog.content,
+      authorName: blog.authorName ?? "",
+      categoryId: blog.categoryId ?? null,
       imageUrl: blog.imageUrl || "",
       published: blog.published,
     });
@@ -106,6 +130,7 @@ export default function Blogs() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
     setSaving(true);
     setError("");
     setNotice("");
@@ -269,6 +294,31 @@ export default function Blogs() {
                   }
                 />
               </label>
+              <label>
+                Author name
+                <input
+                  value={form.authorName}
+                  maxLength={100}
+                  onChange={(event) => setForm({ ...form, authorName: event.target.value })}
+                />
+              </label>
+              <label>
+                Blog category
+                <select
+                  value={form.categoryId ?? ""}
+                  disabled={loadingCategories || Boolean(categoryError)}
+                  onChange={(event) => setForm({ ...form, categoryId: event.target.value || null })}
+                >
+                  <option value="">{loadingCategories ? "Loading categories…" : "No category"}</option>
+                  {form.categoryId && !categories.some((category) => category._id === form.categoryId) && (
+                    <option value={form.categoryId}>Current category</option>
+                  )}
+                  {categories.map((category) => (
+                    <option key={category._id} value={category._id}>{category.name}</option>
+                  ))}
+                </select>
+              </label>
+              {categoryError && <p className="md:col-span-2" role="alert">{categoryError}</p>}
               <ArticleEditor
                 value={form.content}
                 onChange={(content) => setForm((current) => ({ ...current, content }))}
