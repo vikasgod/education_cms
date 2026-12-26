@@ -1,5 +1,7 @@
 "use client";
 
+import { apiRequest, requestApi } from "@/lib/api-client";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
@@ -24,8 +26,7 @@ export default function AdminCategories() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/categories");
-      const data = (await response.json()) as Category[] | { error?: string };
+      const { response, data } = await requestApi<Category[] | { error?: string }>("/api/admin/categories");
       if (!response.ok || !Array.isArray(data)) {
         throw new Error(!Array.isArray(data) && data.error ? data.error : "Could not load categories.");
       }
@@ -62,16 +63,15 @@ export default function AdminCategories() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(
+      await apiRequest(
         editingId ? `/api/admin/categories/${editingId}` : "/api/admin/categories",
         {
         method: editingId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, imageUrl }),
         },
+        "Could not save category.",
       );
-      const result = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not save category.");
       setNotice(editingId ? "Category updated successfully." : "Category added. It is now available in the course form.");
       cancelEdit();
       await loadCategories();
@@ -88,9 +88,7 @@ export default function AdminCategories() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/admin/categories/${category._id}`, { method: "DELETE" });
-      const result = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not delete category.");
+      await apiRequest(`/api/admin/categories/${category._id}`, { method: "DELETE" }, "Could not delete category.");
       setNotice("Category deleted.");
       if (editingId === category._id) cancelEdit();
       await loadCategories();

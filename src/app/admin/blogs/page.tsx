@@ -1,10 +1,14 @@
 "use client";
 
+import { apiRequest } from "@/lib/api-client";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import AdminPagination from "@/components/AdminPagination";
 import AdminImageUpload from "@/components/AdminImageUpload";
+import ArticleEditor from "@/components/ArticleEditor";
+import { createSlug } from "@/lib/create-slug";
 import { getImageSrc } from "@/lib/image-url";
 
 type BlogForm = {
@@ -38,17 +42,6 @@ const emptyForm: BlogForm = {
   published: false,
 };
 
-function createSlug(title: string) {
-  return title
-    .toLowerCase()
-    .trim()
-    .normalize("NFKD")
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 export default function Blogs() {
   const [form, setForm] = useState<BlogForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -67,9 +60,7 @@ export default function Blogs() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`/api/admin/blogs?page=${requestedPage}`);
-      const data = (await response.json()) as BlogResponse;
-      if (!response.ok) throw new Error(data.error || "Could not load blogs.");
+      const data = await apiRequest<BlogResponse>(`/api/admin/blogs?page=${requestedPage}`, undefined, "Could not load blogs.");
       if (data.items.length === 0 && requestedPage > 1) {
         await load(requestedPage - 1);
         return;
@@ -119,16 +110,15 @@ export default function Blogs() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(
+      await apiRequest(
         editingId ? `/api/admin/blogs/${editingId}` : "/api/admin/blogs",
         {
           method: editingId ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(form),
         },
+        "Could not save blog.",
       );
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "Could not save blog.");
       setNotice(
         editingId ? "Blog updated successfully." : "Blog added successfully.",
       );
@@ -151,11 +141,9 @@ export default function Blogs() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/admin/blogs/${blog._id}`, {
+      await apiRequest(`/api/admin/blogs/${blog._id}`, {
         method: "DELETE",
-      });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "Could not delete blog.");
+      }, "Could not delete blog.");
       setNotice("Blog deleted.");
       await load(items.length === 1 && page > 1 ? page - 1 : page);
       if (editingId === blog._id) cancelEdit();
@@ -281,17 +269,10 @@ export default function Blogs() {
                   }
                 />
               </label>
-              <label className="md:col-span-2">
-                Article content
-                <textarea
-                  required
-                  rows={9}
-                  value={form.content}
-                  onChange={(event) =>
-                    setForm({ ...form, content: event.target.value })
-                  }
-                />
-              </label>
+              <ArticleEditor
+                value={form.content}
+                onChange={(content) => setForm((current) => ({ ...current, content }))}
+              />
             </div>
           </section>
           <aside className="card" style={{ alignSelf: "start" }}>

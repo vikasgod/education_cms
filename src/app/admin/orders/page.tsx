@@ -1,5 +1,7 @@
 "use client";
 
+import { apiRequest } from "@/lib/api-client";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import AdminPagination from "@/components/AdminPagination";
@@ -42,9 +44,7 @@ export default function Orders() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`/api/admin/orders?page=${requestedPage}`);
-      const data = (await response.json()) as OrderResponse;
-      if (!response.ok) throw new Error(data.error || "Could not load orders.");
+      const data = await apiRequest<OrderResponse>(`/api/admin/orders?page=${requestedPage}`, undefined, "Could not load orders.");
       if (data.items.length === 0 && requestedPage > 1) {
         await load(requestedPage - 1);
         return;

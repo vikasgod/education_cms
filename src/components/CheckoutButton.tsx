@@ -1,5 +1,7 @@
 "use client";
 
+import { apiRequest } from "@/lib/api-client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/CartContext";
@@ -69,13 +71,11 @@ export default function CheckoutButton({
       const loaded = await loadRazorpay();
       if (!loaded || !window.Razorpay) throw new Error("Razorpay checkout could not be loaded. Please try again.");
 
-      const response = await fetch("/api/payments/create-order", {
+      const orderData = await apiRequest<CheckoutOrder>("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ courseIds }),
-      });
-      const orderData = (await response.json()) as CheckoutOrder & { error?: string };
-      if (!response.ok) throw new Error(orderData.error || "Could not start checkout.");
+      }, "Could not start checkout.");
 
       const options: RazorpayOptions = {
         key: orderData.key,
@@ -86,13 +86,11 @@ export default function CheckoutButton({
         order_id: orderData.orderId,
         handler: async (payment) => {
           try {
-            const verification = await fetch("/api/payments/verify", {
+            await apiRequest("/api/payments/verify", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(payment),
-            });
-            const result = (await verification.json()) as { error?: string };
-            if (!verification.ok) throw new Error(result.error || "Payment verification failed.");
+            }, "Payment verification failed.");
             clear(courseIds);
             router.push("/dashboard");
             router.refresh();

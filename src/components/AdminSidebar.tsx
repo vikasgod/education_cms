@@ -1,5 +1,7 @@
 "use client";
 
+import { apiRequest } from "@/lib/api-client";
+
 import {
   BookOpen,
   ClipboardList,
@@ -32,8 +34,7 @@ export default function AdminSidebar() {
   const router = useRouter();
 
   async function logout() {
-    const response = await fetch("/api/auth/logout", { method: "POST" });
-    if (!response.ok) throw new Error("Unable to log out");
+    await apiRequest("/api/auth/logout", { method: "POST" }, "Unable to log out");
     router.push("/login");
     router.refresh();
   }

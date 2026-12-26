@@ -1,5 +1,7 @@
 "use client";
 
+import { apiRequest, requestApi } from "@/lib/api-client";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Pencil, Plus, Save, TicketPercent, Trash2, X } from "lucide-react";
@@ -61,8 +63,7 @@ export default function Coupons() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/coupons");
-      const data = (await response.json()) as CouponResponse;
+      const { response, data } = await requestApi<CouponResponse>("/api/admin/coupons");
       if (!response.ok || !Array.isArray(data)) {
         throw new Error(!Array.isArray(data) && data.error ? data.error : "Could not load coupons.");
       }
@@ -113,16 +114,15 @@ export default function Coupons() {
     };
 
     try {
-      const response = await fetch(
+      await apiRequest(
         editingId ? `/api/admin/coupons/${editingId}` : "/api/admin/coupons",
         {
           method: editingId ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         },
+        "Could not save coupon.",
       );
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "Could not save coupon.");
       setNotice(editingId ? "Coupon updated successfully." : "Coupon created successfully.");
       setEditingId(null);
       setForm(emptyForm);
@@ -140,9 +140,7 @@ export default function Coupons() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/admin/coupons/${coupon._id}`, { method: "DELETE" });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "Could not delete coupon.");
+      await apiRequest(`/api/admin/coupons/${coupon._id}`, { method: "DELETE" }, "Could not delete coupon.");
       setNotice("Coupon deleted.");
       if (editingId === coupon._id) cancelEdit();
       await load();

@@ -1,5 +1,7 @@
 "use client";
 
+import { apiRequest, requestApi } from "@/lib/api-client";
+
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import CourseVideoPlayer from "@/components/CourseVideoPlayer";
 
@@ -69,9 +71,7 @@ export default function CourseStudyFlow({
     setLoadingExam(true);
     setError("");
     try {
-      const response = await fetch(`/api/exams/${examId}`);
-      const result = (await response.json()) as ExamState & { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not load the course exam.");
+      const result = await apiRequest<ExamState>(`/api/exams/${examId}`, undefined, "Could not load the course exam.");
       setExam(result);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Could not load the course exam.");
@@ -88,13 +88,11 @@ export default function CourseStudyFlow({
     setSavingProgress(true);
     setError("");
     try {
-      const response = await fetch("/api/progress/complete", {
+      await apiRequest("/api/progress/complete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ courseId }),
-      });
-      const result = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not save video progress.");
+      }, "Could not save video progress.");
       setVideoComplete(true);
     } catch (progressError) {
       setError(progressError instanceof Error ? progressError.message : "Could not save video progress.");
@@ -109,13 +107,11 @@ export default function CourseStudyFlow({
     setReviewError("");
     setReviewNotice("");
     try {
-      const response = await fetch("/api/reviews", {
+      await apiRequest("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ courseId, rating: reviewRating, comment: reviewComment }),
-      });
-      const result = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not save your review.");
+      }, "Could not save your review.");
       setHasReview(true);
       setReviewNotice("Your review has been saved. Thank you for sharing your experience!");
     } catch (saveError) {
@@ -130,13 +126,11 @@ export default function CourseStudyFlow({
     setStartingExam(true);
     setError("");
     try {
-      const response = await fetch("/api/exams/start", {
+      const result = await apiRequest<ExamState>("/api/exams/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ examId }),
-      });
-      const result = (await response.json()) as ExamState & { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not start the exam.");
+      }, "Could not start the exam.");
       setExam(result);
     } catch (startError) {
       setError(startError instanceof Error ? startError.message : "Could not start the exam.");
@@ -153,13 +147,11 @@ export default function CourseStudyFlow({
     setError("");
     try {
       await answerSaveQueue.current;
-      const response = await fetch("/api/exams/submit", {
+      const result = await apiRequest<ExamState>("/api/exams/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ attemptId }),
-      });
-      const result = (await response.json()) as ExamState & { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not submit the exam.");
+      }, "Could not submit the exam.");
       setExam(result);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Could not submit the exam.");
@@ -195,12 +187,11 @@ export default function CourseStudyFlow({
     } : current);
 
     answerSaveQueue.current = answerSaveQueue.current.then(async () => {
-      const response = await fetch("/api/exams/answer", {
+      const { response, data: result } = await requestApi<ExamState & { error?: string }>("/api/exams/answer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ attemptId: exam.attempt?.id, questionIndex, answerIndex }),
       });
-      const result = (await response.json()) as ExamState & { error?: string };
       if (response.status === 409 && result.attempt?.status === "completed") {
         setExam(result);
         return;

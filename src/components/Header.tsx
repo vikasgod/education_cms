@@ -1,5 +1,7 @@
 "use client";
 
+import { apiRequest } from "@/lib/api-client";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -80,8 +82,7 @@ export default function Header({ role, name, email }: HeaderProps) {
     setLoggingOut(true);
     setLogoutError("");
     try {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
-      if (!response.ok) throw new Error("Could not log out. Please try again.");
+      await apiRequest("/api/auth/logout", { method: "POST" }, "Could not log out. Please try again.");
       setAccountMenuOpen(false);
       setMobileMenuOpen(false);
       router.push("/login");

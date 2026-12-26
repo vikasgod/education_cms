@@ -1,5 +1,7 @@
 "use client";
 
+import { uploadAdminFile } from "@/lib/api-client";
+
 import { useState, type ChangeEvent } from "react";
 import { ImagePlus, LoaderCircle, X } from "lucide-react";
 import { getImageSrc } from "@/lib/image-url";
@@ -39,13 +41,8 @@ export default function AdminImageUpload({
     onUploadingChange?.(true);
     setError("");
     try {
-      const body = new FormData();
-      body.append("image", file);
-      body.append("category", category);
-      const response = await fetch("/api/admin/uploads", { method: "POST", body });
-      const result = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !result.url) throw new Error(result.error || "Could not upload image.");
-      onImageChange(result.url);
+      const url = await uploadAdminFile(file, category, "Could not upload image.");
+      onImageChange(url);
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "Could not upload image.");
     } finally {

@@ -1,5 +1,7 @@
 "use client";
 
+import { apiRequest } from "@/lib/api-client";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Pencil, Plus, Save, Trash2, Users, X } from "lucide-react";
@@ -64,9 +66,7 @@ export default function TeacherManagement() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`/api/admin/teacher?page=${requestedPage}`);
-      const data = (await response.json()) as TeacherResponse;
-      if (!response.ok) throw new Error(data.error || "Could not load teacher members.");
+      const data = await apiRequest<TeacherResponse>(`/api/admin/teacher?page=${requestedPage}`, undefined, "Could not load teacher members.");
       if (data.items.length === 0 && requestedPage > 1) {
         await load(requestedPage - 1);
         return;
@@ -113,7 +113,7 @@ export default function TeacherManagement() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(
+      await apiRequest(
         editingId ? `/api/admin/teacher/${editingId}` : "/api/admin/teacher",
         {
           method: editingId ? "PUT" : "POST",
@@ -123,9 +123,8 @@ export default function TeacherManagement() {
             skills: form.skills.split(/[,\n]/).map((skill) => skill.trim()).filter(Boolean),
           }),
         },
+        "Could not save teacher member.",
       );
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "Could not save teacher member.");
       setNotice(editingId ? "Teacher member updated successfully." : "Teacher member added successfully.");
       setForm(emptyForm);
       setEditingId(null);
@@ -143,9 +142,7 @@ export default function TeacherManagement() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/admin/teacher/${item._id}`, { method: "DELETE" });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "Could not delete teacher member.");
+      await apiRequest(`/api/admin/teacher/${item._id}`, { method: "DELETE" }, "Could not delete teacher member.");
       setNotice("Teacher member deleted.");
       await load(items.length === 1 && page > 1 ? page - 1 : page);
       if (editingId === item._id) cancelEdit();

@@ -1,5 +1,7 @@
 "use client";
 
+import { apiRequest, requestApi } from "@/lib/api-client";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Pencil, Plus, Save, Search, UserCheck, UserX, X } from "lucide-react";
@@ -44,8 +46,7 @@ export default function AdminStudents() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/students");
-      const data = (await response.json()) as Student[] | { error?: string };
+      const { response, data } = await requestApi<Student[] | { error?: string }>("/api/admin/students");
       if (!response.ok || !Array.isArray(data)) {
         throw new Error(!Array.isArray(data) && data.error ? data.error : "Could not load students.");
       }
@@ -87,16 +88,15 @@ export default function AdminStudents() {
     setNotice("");
 
     try {
-      const response = await fetch(
+      await apiRequest(
         editingId ? `/api/admin/students/${editingId}` : "/api/admin/students",
         {
           method: editingId ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(form),
         },
+        "Could not save student.",
       );
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "Could not save student.");
       setNotice(editingId ? "Student updated successfully." : "Student added successfully.");
       cancelEdit();
       await load();
@@ -112,7 +112,7 @@ export default function AdminStudents() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/admin/students/${student._id}`, {
+      await apiRequest(`/api/admin/students/${student._id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -121,9 +121,7 @@ export default function AdminStudents() {
           phone: student.phone || "",
           active,
         }),
-      });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "Could not update student status.");
+      }, "Could not update student status.");
       setNotice(active ? "Student connected successfully." : "Student disconnected. They cannot log in now.");
       await load();
     } catch (statusError) {

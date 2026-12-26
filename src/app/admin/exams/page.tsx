@@ -1,5 +1,7 @@
 "use client";
 
+import { apiRequest, requestApi } from "@/lib/api-client";
+
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import Link from "next/link";
 import { ClipboardList, Pencil, Plus, Save, Trash2 } from "lucide-react";
@@ -37,8 +39,7 @@ export default function AdminExams() {
     setLoadingSavedExams(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/exams");
-      const data = (await response.json()) as SavedExam[] | { error?: string };
+      const { response, data } = await requestApi<SavedExam[] | { error?: string }>("/api/admin/exams");
       if (!response.ok || !Array.isArray(data)) {
         throw new Error(!Array.isArray(data) && data.error ? data.error : "Could not load saved exams.");
       }
@@ -56,8 +57,7 @@ export default function AdminExams() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/admin/exams?courseId=${encodeURIComponent(selectedCourseId)}`);
-      const data = (await response.json()) as CourseExam & { error?: string };
+      const { response, data } = await requestApi<CourseExam & { error?: string }>(`/api/admin/exams?courseId=${encodeURIComponent(selectedCourseId)}`);
       if (response.status === 404) {
         setQuestions(blankQuestions());
         return;
@@ -81,8 +81,7 @@ export default function AdminExams() {
   useEffect(() => {
     async function loadCourses() {
       try {
-        const response = await fetch("/api/admin/courses");
-        const data = (await response.json()) as CourseOption[] | { error?: string };
+        const { response, data } = await requestApi<CourseOption[] | { error?: string }>("/api/admin/courses");
         if (!response.ok || !Array.isArray(data)) {
           throw new Error(!Array.isArray(data) && data.error ? data.error : "Could not load courses.");
         }
@@ -126,13 +125,11 @@ export default function AdminExams() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch("/api/admin/exams", {
+      await apiRequest("/api/admin/exams", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ courseId, questions, active: true }),
-      });
-      const result = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not save exam.");
+      }, "Could not save exam.");
       setNotice(isUpdating ? "The exam was updated for this course." : "The 10-question exam was saved for this course.");
       await loadSavedExams();
     } catch (saveError) {
@@ -159,9 +156,7 @@ export default function AdminExams() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/admin/exams?examId=${encodeURIComponent(exam._id)}`, { method: "DELETE" });
-      const result = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not delete exam.");
+      await apiRequest(`/api/admin/exams?examId=${encodeURIComponent(exam._id)}`, { method: "DELETE" }, "Could not delete exam.");
       setNotice(`Exam for "${exam.courseTitle}" was deleted.`);
       if (courseId === exam.courseId) setQuestions(blankQuestions());
       await loadSavedExams();

@@ -1,10 +1,13 @@
 "use client";
 
+import { apiRequest, requestApi, uploadAdminFile } from "@/lib/api-client";
+
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookOpen, FileText, Pencil, Plus, Save, X } from "lucide-react";
 import AdminImageUpload from "@/components/AdminImageUpload";
+import { createSlug } from "@/lib/create-slug";
 
 type CourseForm = {
   title: string;
@@ -61,17 +64,6 @@ const emptyForm: CourseForm = {
   published: false,
 };
 
-function createSlug(title: string) {
-  return title
-    .toLowerCase()
-    .trim()
-    .normalize("NFKD")
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 export default function AdminCourses() {
   const router = useRouter();
   const [courses, setCourses] = useState<CourseItem[]>([]);
@@ -93,8 +85,7 @@ export default function AdminCourses() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/courses");
-      const data = (await response.json()) as CourseItem[] | { error?: string };
+      const { response, data } = await requestApi<CourseItem[] | { error?: string }>("/api/admin/courses");
       if (!response.ok || !Array.isArray(data)) {
         throw new Error(!Array.isArray(data) && data.error ? data.error : "Could not load courses.");
       }
@@ -109,8 +100,7 @@ export default function AdminCourses() {
   const loadCategories = useCallback(async () => {
     setLoadingCategories(true);
     try {
-      const response = await fetch("/api/admin/categories");
-      const data = (await response.json()) as CategoryOption[] | { error?: string };
+      const { response, data } = await requestApi<CategoryOption[] | { error?: string }>("/api/admin/categories");
       if (!response.ok || !Array.isArray(data)) {
         throw new Error(!Array.isArray(data) && data.error ? data.error : "Could not load course categories.");
       }
@@ -125,8 +115,7 @@ export default function AdminCourses() {
   const loadTeachers = useCallback(async () => {
     setLoadingTeachers(true);
     try {
-      const response = await fetch("/api/admin/teacher?all=true");
-      const data = (await response.json()) as TeacherOption[] | { error?: string };
+      const { response, data } = await requestApi<TeacherOption[] | { error?: string }>("/api/admin/teacher?all=true");
       if (!response.ok || !Array.isArray(data)) {
         throw new Error(!Array.isArray(data) && data.error ? data.error : "Could not load teachers.");
       }
@@ -195,13 +184,8 @@ export default function AdminCourses() {
     setError("");
     setNotice("");
     try {
-      const body = new FormData();
-      body.append("image", file);
-      body.append("category", "pdf");
-      const response = await fetch("/api/admin/uploads", { method: "POST", body });
-      const result = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !result.url) throw new Error(result.error || "Could not upload PDF.");
-      setForm((current) => ({ ...current, pdfUrl: result.url! }));
+      const pdfUrl = await uploadAdminFile(file, "pdf", "Could not upload PDF.");
+      setForm((current) => ({ ...current, pdfUrl }));
       setPdfFileName(file.name);
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "Could not upload PDF.");
@@ -231,16 +215,15 @@ export default function AdminCourses() {
     };
 
     try {
-      const response = await fetch(
+      const result = await apiRequest<{ _id?: string }>(
         editingId ? `/api/admin/courses/${editingId}` : "/api/admin/courses",
         {
           method: editingId ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         },
+        "Could not save course.",
       );
-      const result = (await response.json()) as { _id?: string; error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not save course.");
       if (returnToExams) {
         router.push(`/admin/exams${result._id ? `?courseId=${encodeURIComponent(result._id)}` : ""}`);
         return;

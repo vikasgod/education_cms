@@ -1,5 +1,7 @@
 "use client";
 
+import { requestApi } from "@/lib/api-client";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,12 +14,11 @@ export default function Login() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const r = await fetch("/api/auth/login", {
+    const { response: r, data: d } = await requestApi<{ error?: string; role?: string }>("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
     });
-    const d = await r.json();
     if (!r.ok) {
       setError(d.error || "Login failed");
       return;
