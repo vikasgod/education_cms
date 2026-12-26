@@ -704,6 +704,12 @@ label {
   color: var(--primary) !important;
 }
 
+.blog-hero,
+:root[data-theme="dark"] main .blog-hero h1,
+:root[data-theme="dark"] main .blog-hero p:not([role="alert"]):not([role="status"]) {
+  color: #151333 !important;
+}
+
 :root[data-theme="dark"] .card {
   background: var(--surface) !important;
   border-color: var(--border) !important;
